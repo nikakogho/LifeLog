@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "metrics": [
+    { "id": "mood", "label": "Mood", "color": "#21c7a8", "icon": "sparkles" },
+    { "id": "gym", "label": "Gym", "color": "#f05d5e", "icon": "dumbbell" },
+    { "id": "work", "label": "Work", "color": "#f4b942", "icon": "briefcase" },
+    {
+      "id": "ai-safety-research",
+      "label": "AI Safety Research",
+      "color": "#70a5ff",
+      "icon": "brain"
+    },
+    { "id": "books", "label": "Books", "color": "#c59a6c", "icon": "book" },
+    { "id": "socializing", "label": "Socializing", "color": "#d870ad", "icon": "users" }
+  ],
+  "entries": {},
+  "projects": []
+}
