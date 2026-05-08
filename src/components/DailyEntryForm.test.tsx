@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { defaultMetrics, type DailyEntryUpsert } from '../shared/schema';
@@ -19,13 +19,13 @@ describe('DailyEntryForm', () => {
       />,
     );
 
-    await user.clear(screen.getByLabelText('Mood exact score'));
-    await user.type(screen.getByLabelText('Mood exact score'), '8');
+    fireEvent.change(screen.getByLabelText('Mood score'), { target: { value: '8' } });
     await user.type(screen.getByLabelText('Mood note'), 'Felt steady');
-    await user.type(screen.getByLabelText('What happened today'), 'Deep work and a solid lift.');
     await user.type(screen.getByLabelText(/Dream/), 'The castle moved at sunrise.');
+    await user.type(screen.getByLabelText('What happened today'), 'Deep work and a solid lift.');
     await user.click(screen.getByRole('button', { name: /save/i }));
 
+    expect(screen.queryByLabelText('Mood exact score')).not.toBeInTheDocument();
     expect(handleSave).toHaveBeenCalledWith(
       expect.objectContaining({
         note: 'Deep work and a solid lift.',
@@ -68,8 +68,11 @@ describe('DailyEntryForm', () => {
       />,
     );
 
+    const dreamField = screen.getByLabelText(/Dream/);
+    const noteField = screen.getByLabelText('What happened today');
     expect(screen.getByLabelText('What happened today')).toHaveValue('Existing day note');
-    expect(screen.getByLabelText(/Dream/)).toHaveValue('Existing dream');
-    expect(screen.getByLabelText('Mood exact score')).toHaveValue(6);
+    expect(dreamField).toHaveValue('Existing dream');
+    expect((screen.getByLabelText('Mood score') as HTMLInputElement).value).toBe('6');
+    expect(dreamField.compareDocumentPosition(noteField) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

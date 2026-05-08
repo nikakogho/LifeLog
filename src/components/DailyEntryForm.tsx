@@ -110,17 +110,6 @@ export function DailyEntryForm({
                     updateMetric(metric.id, { score: clampScore(Number(event.target.value)) })
                   }
                 />
-                <input
-                  aria-label={`${metric.label} exact score`}
-                  className="score-number"
-                  type="number"
-                  min="0"
-                  max="10"
-                  value={metricLog.score}
-                  onChange={(event) =>
-                    updateMetric(metric.id, { score: clampScore(Number(event.target.value)) })
-                  }
-                />
               </div>
               <input
                 aria-label={`${metric.label} note`}
@@ -136,16 +125,6 @@ export function DailyEntryForm({
       </div>
 
       <label className="writing-field">
-        <span>What happened today</span>
-        <textarea
-          value={draft.note}
-          rows={5}
-          maxLength={5000}
-          onChange={(event) => setDraft((current) => ({ ...current, note: event.target.value }))}
-        />
-      </label>
-
-      <label className="writing-field">
         <span>
           <Moon size={17} aria-hidden="true" /> Dream
         </span>
@@ -154,6 +133,16 @@ export function DailyEntryForm({
           rows={4}
           maxLength={5000}
           onChange={(event) => setDraft((current) => ({ ...current, dream: event.target.value }))}
+        />
+      </label>
+
+      <label className="writing-field">
+        <span>What happened today</span>
+        <textarea
+          value={draft.note}
+          rows={5}
+          maxLength={5000}
+          onChange={(event) => setDraft((current) => ({ ...current, note: event.target.value }))}
         />
       </label>
 

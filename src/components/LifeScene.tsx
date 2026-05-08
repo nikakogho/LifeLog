@@ -21,6 +21,7 @@ export function LifeScene({ sceneState }: LifeSceneProps) {
     let frameId = 0;
     let resizeObserver: ResizeObserver | null = null;
     const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x071018);
     scene.fog = new THREE.FogExp2(0x0d1117, sceneState.fogDensity / 8);
     const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 100);
     camera.position.set(0, 4.8, 9);
@@ -29,7 +30,7 @@ export function LifeScene({ sceneState }: LifeSceneProps) {
     let renderer: THREE.WebGLRenderer;
 
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     } catch {
       setIsFallback(true);
       return;
@@ -37,7 +38,7 @@ export function LifeScene({ sceneState }: LifeSceneProps) {
 
     setIsFallback(false);
     renderer.domElement.dataset.lifelogScene = 'true';
-    renderer.setClearColor(0x0d1117, 0);
+    renderer.setClearColor(0x071018, 1);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     hostElement.appendChild(renderer.domElement);
 
@@ -100,6 +101,9 @@ export function LifeScene({ sceneState }: LifeSceneProps) {
   return (
     <section className="life-scene-panel" aria-label="Fantasy life realm">
       <div ref={hostRef} className="life-scene-canvas" data-testid="life-scene" />
+      <div className="scene-castle-silhouette" aria-hidden="true">
+        <span />
+      </div>
       {isFallback ? <div className="scene-fallback" aria-hidden="true" /> : null}
       <div className="scene-overlay">
         <p className="eyebrow">Realm</p>
@@ -192,9 +196,9 @@ function createGate(): THREE.Group {
 function createFogBands(density: number): THREE.Group {
   const group = new THREE.Group();
   const material = new THREE.MeshBasicMaterial({
-    color: 0xd8e5df,
+    color: 0x6f8f8a,
     transparent: true,
-    opacity: Math.min(0.32, density / 2.2),
+    opacity: Math.min(0.14, density / 4),
     depthWrite: false,
   });
 

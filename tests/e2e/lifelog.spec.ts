@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 test('creates a daily log, persists it, updates the dashboard, and renders the scene', async ({
   page,
@@ -6,14 +6,15 @@ test('creates a daily log, persists it, updates the dashboard, and renders the s
   await page.goto('/');
 
   const note = `E2E persistence ${testInfo.project.name}`;
-  await page.getByLabel('Mood exact score').fill('9');
-  await page.getByLabel('Gym exact score').fill('7');
-  await page.getByLabel('Work exact score').fill('8');
-  await page.getByLabel('AI Safety Research exact score').fill('10');
-  await page.getByLabel('Books exact score').fill('6');
-  await page.getByLabel('Socializing exact score').fill('7');
-  await page.getByLabel('What happened today').fill(note);
+  await setScore(page, 'Mood', 9);
+  await setScore(page, 'Gym', 7);
+  await setScore(page, 'Work', 8);
+  await setScore(page, 'AI Safety Research', 10);
+  await setScore(page, 'Books', 6);
+  await setScore(page, 'Socializing', 7);
+  await expect(page.getByLabel('Mood exact score')).toHaveCount(0);
   await page.getByLabel(/Dream/).fill('A castle jumped regions.');
+  await page.getByLabel('What happened today').fill(note);
   await page.getByRole('button', { name: 'Save' }).click();
 
   await expect(page.getByText('470 XP')).toBeVisible();
@@ -28,6 +29,7 @@ test('creates a daily log, persists it, updates the dashboard, and renders the s
 
   const canvas = page.locator('canvas[data-lifelog-scene="true"]');
   await expect(canvas).toBeVisible();
+  await expect(page.locator('.life-scene-panel')).toHaveCSS('position', 'fixed');
   const sceneScreenshot = await page.locator('.life-scene-panel').screenshot();
   const firstFrame = await readCanvasStats(canvas);
   await page.waitForTimeout(500);
@@ -39,6 +41,17 @@ test('creates a daily log, persists it, updates the dashboard, and renders the s
   expect(firstFrame.ok).toBe(true);
   expect(Math.abs(firstFrame.checksum - secondFrame.checksum)).toBeGreaterThan(0);
 });
+
+async function setScore(page: Page, label: string, score: number) {
+  await page.getByRole('slider', { name: `${label} score` }).evaluate((element, nextScore) => {
+    const input = element as HTMLInputElement;
+    const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    valueSetter?.call(input, String(nextScore));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, score);
+  await expect(page.getByLabel(`${label} score value`)).toHaveText(String(score));
+}
 
 async function readCanvasStats(canvas: Locator) {
   return canvas.evaluate((element) => {
