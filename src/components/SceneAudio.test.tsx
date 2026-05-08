@@ -26,7 +26,8 @@ describe('SceneAudio', () => {
 
     render(<SceneAudio scene={WORLD_SCENES[0]} />);
 
-    await user.click(await screen.findByRole('button', { name: /enable sound/i }));
+    await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
+    await user.click(screen.getByRole('button', { name: /disable sound/i }));
 
     expect(play).toHaveBeenCalledTimes(2);
   });

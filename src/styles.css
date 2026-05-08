@@ -306,9 +306,12 @@ dl {
   position: absolute;
   left: var(--splash-x);
   top: var(--splash-y);
-  width: 24px;
-  height: 12px;
+  width: 38px;
+  height: 22px;
   transform: translate(-50%, -50%);
+  filter:
+    drop-shadow(0 0 5px rgba(123, 177, 235, 0.42))
+    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.34));
 }
 
 .rain-splash::before,
@@ -325,21 +328,27 @@ dl {
 }
 
 .rain-splash::before {
-  width: 22px;
-  height: 6px;
-  border-top: 1px solid rgba(181, 217, 255, 0.6);
+  width: 34px;
+  height: 9px;
+  border-top: 1px solid rgba(206, 235, 255, 0.76);
+  border-bottom: 1px solid rgba(95, 151, 214, 0.22);
   border-radius: 50%;
-  transform: translateX(-50%) scaleX(0.16);
+  transform: translateX(-50%) scale(0.14, 0.34);
   animation-name: rain-ripple;
 }
 
 .rain-splash::after {
-  width: 5px;
-  height: 5px;
-  border-top: 1px solid rgba(181, 217, 255, 0.72);
-  border-left: 1px solid rgba(181, 217, 255, 0.56);
-  transform: translateX(-50%) translateY(0) rotate(45deg);
-  animation-name: rain-spark;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(218, 242, 255, 0.86);
+  box-shadow:
+    -15px 5px 0 -0.5px rgba(196, 226, 255, 0.74),
+    -8px 1px 0 rgba(218, 242, 255, 0.92),
+    8px 0 0 rgba(218, 242, 255, 0.88),
+    15px 4px 0 -0.5px rgba(196, 226, 255, 0.72);
+  transform: translateX(-50%) translateY(2px) scale(0.55);
+  animation-name: rain-splash-crown;
 }
 
 .ember-field {
@@ -452,42 +461,47 @@ dl {
 @keyframes rain-ripple {
   0% {
     opacity: 0;
-    transform: translateX(-50%) scaleX(0.16);
+    transform: translateX(-50%) scale(0.14, 0.34);
   }
 
   16% {
-    opacity: 0.74;
+    opacity: 0.82;
   }
 
-  44% {
+  50% {
     opacity: 0;
-    transform: translateX(-50%) scaleX(1);
+    transform: translateX(-50%) scale(1.18, 0.92);
   }
 
   100% {
     opacity: 0;
-    transform: translateX(-50%) scaleX(1);
+    transform: translateX(-50%) scale(1.18, 0.92);
   }
 }
 
-@keyframes rain-spark {
+@keyframes rain-splash-crown {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(0) rotate(45deg) scale(0.7);
+    transform: translateX(-50%) translateY(4px) scale(0.42);
   }
 
-  16% {
-    opacity: 0.7;
+  14% {
+    opacity: 0.92;
   }
 
-  44% {
+  38% {
+    opacity: 0.6;
+    transform: translateX(-50%) translateY(-9px) scale(1);
+  }
+
+  62% {
     opacity: 0;
-    transform: translateX(-50%) translateY(-9px) rotate(45deg) scale(1);
+    transform: translateX(-50%) translateY(-15px) scale(1.16);
   }
 
   100% {
     opacity: 0;
-    transform: translateX(-50%) translateY(-9px) rotate(45deg) scale(1);
+    transform: translateX(-50%) translateY(-15px) scale(1.16);
   }
 }
 
@@ -670,33 +684,25 @@ dl {
 .recent-run-panel {
   position: fixed;
   z-index: 4;
-  left: clamp(138px, 12.5vw, 204px);
-  top: clamp(252px, 38vh, 336px);
-  width: min(430px, 32vw);
-  border: 1px solid rgba(153, 109, 59, 0.48);
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgba(37, 27, 18, 0.92), rgba(12, 13, 12, 0.84)),
-    rgba(21, 17, 13, 0.88);
+  left: clamp(74px, 5.7vw, 96px);
+  top: clamp(276px, 36vh, 314px);
+  width: min(220px, 16vw);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: #efe4c6;
-  backdrop-filter: blur(5px);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 235, 190, 0.08),
-    inset 0 -22px 36px rgba(0, 0, 0, 0.24),
-    0 28px 58px rgba(0, 0, 0, 0.5);
-  padding: 12px 13px 10px;
+  backdrop-filter: none;
+  box-shadow: none;
+  padding: 5px 6px 4px;
   display: grid;
   gap: 7px;
-  transform: rotate(-0.6deg);
+  transform: rotate(-1.2deg);
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
 }
 
 .recent-run-panel::before {
   content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1px solid rgba(244, 185, 66, 0.16);
-  border-radius: 5px;
-  pointer-events: none;
+  display: none;
 }
 
 .recent-run-title {
@@ -718,23 +724,28 @@ dl {
 }
 
 .history-close-button {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid rgba(244, 185, 66, 0.24);
-  border-radius: 5px;
-  background: rgba(8, 12, 12, 0.58);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: #f3d991;
   padding: 0;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.82));
+}
+
+.history-close-button:hover {
+  color: #fff1b9;
 }
 
 .today-banner {
   position: fixed;
   z-index: 3;
-  left: 64.8%;
+  left: 66.1%;
   bottom: clamp(42px, 5.8vh, 58px);
-  width: min(640px, 48vw);
+  width: min(610px, 45vw);
   min-height: 128px;
   max-height: 154px;
   overflow: visible;
@@ -742,19 +753,15 @@ dl {
   display: grid;
   gap: 6px;
   color: #efe9d7;
-  background:
-    radial-gradient(ellipse at 50% 12%, rgba(84, 127, 198, 0.14), transparent 64%),
-    linear-gradient(180deg, rgba(7, 21, 55, 0.16), rgba(4, 7, 20, 0.24));
-  border: 1px solid rgba(244, 185, 66, 0.08);
-  border-radius: 5px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   transform: translateX(-50%) rotate(-0.25deg);
   text-align: center;
   text-shadow:
     0 2px 5px rgba(0, 0, 0, 0.92),
     0 0 14px rgba(2, 8, 20, 0.86);
-  box-shadow:
-    inset 0 0 30px rgba(7, 12, 31, 0.24),
-    0 12px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: none;
 }
 
 .today-banner header {
@@ -790,7 +797,7 @@ dl {
 
 .banner-score-runes {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
   gap: 5px 7px;
   max-height: 50px;
@@ -804,9 +811,10 @@ dl {
   min-height: 20px;
   color: #f0ead7;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
   text-transform: uppercase;
   padding: 2px 3px;
 }
@@ -822,7 +830,7 @@ dl {
 
 .banner-score-runes strong {
   color: #f4c758;
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .banner-journal-trigger {
@@ -861,13 +869,15 @@ dl {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.32));
+  filter:
+    drop-shadow(0 5px 8px rgba(0, 0, 0, 0.58))
+    drop-shadow(0 0 7px rgba(244, 185, 66, 0.18));
 }
 
 .banner-cloth {
-  fill: rgba(8, 14, 18, 0.48);
-  stroke: rgba(244, 185, 66, 0.18);
-  stroke-width: 3;
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 0;
 }
 
 .banner-line {
@@ -888,9 +898,11 @@ dl {
   min-height: 92px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(244, 185, 66, 0.16);
-  border-radius: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: #cdbd9a;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.78);
 }
 
 .layout-cyber-lab .history-wall {
@@ -927,29 +939,31 @@ dl {
 }
 
 .layout-cyber-lab .recent-run-panel {
-  left: clamp(58px, 5vw, 84px);
-  top: clamp(138px, 18vh, 168px);
-  width: min(456px, 30vw);
-  border-color: rgba(95, 224, 255, 0.42);
-  background:
-    linear-gradient(180deg, rgba(8, 25, 43, 0.9), rgba(4, 10, 24, 0.82)),
-    rgba(5, 18, 32, 0.84);
+  left: clamp(82px, 6.4vw, 104px);
+  top: clamp(152px, 19vh, 176px);
+  width: min(250px, 18vw);
+  border: 0;
+  background: transparent;
   color: #dffbff;
-  transform: rotate(0.7deg) skewX(-2deg);
-  box-shadow:
-    inset 0 0 0 1px rgba(156, 236, 255, 0.1),
-    inset 0 -22px 36px rgba(0, 0, 0, 0.22),
-    0 0 28px rgba(57, 214, 255, 0.16),
-    0 26px 54px rgba(0, 0, 0, 0.46);
+  padding: 0;
+  transform: rotate(0.55deg) skewX(-2deg);
+  box-shadow: none;
+  filter:
+    drop-shadow(0 0 7px rgba(57, 214, 255, 0.38))
+    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.86));
 }
 
 .layout-cyber-lab .recent-run-panel::before {
-  border-color: rgba(95, 224, 255, 0.18);
+  display: none;
 }
 
 .layout-cyber-lab .recent-run-title h2 {
   color: #aef6ff;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  text-shadow:
+    0 0 10px rgba(57, 214, 255, 0.5),
+    0 2px 8px rgba(0, 0, 0, 0.82);
 }
 
 .layout-cyber-lab .history-close-button {
@@ -959,26 +973,22 @@ dl {
 }
 
 .layout-cyber-lab .today-banner {
-  left: 68%;
-  bottom: clamp(42px, 7vh, 76px);
-  width: min(620px, 42vw);
+  left: 68.7%;
+  bottom: clamp(48px, 7vh, 78px);
+  width: min(570px, 40vw);
   min-height: 140px;
   max-height: 166px;
-  padding: 14px 64px 28px;
+  padding: 12px 58px 28px;
   color: #f4d78e;
-  background:
-    radial-gradient(ellipse at 76% 12%, rgba(216, 112, 173, 0.18), transparent 48%),
-    linear-gradient(180deg, rgba(8, 33, 54, 0.5), rgba(3, 10, 22, 0.58));
-  border-color: rgba(95, 224, 255, 0.22);
-  border-radius: 10px;
-  transform: translateX(-50%) rotate(1.15deg) skewX(-4deg);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  transform: translateX(-50%) rotate(1.35deg) skewX(-5deg);
   text-shadow:
     0 1px 4px rgba(0, 7, 17, 0.98),
-    0 0 18px rgba(255, 174, 73, 0.24);
-  box-shadow:
-    inset 0 0 36px rgba(65, 210, 255, 0.16),
-    inset 0 -30px 45px rgba(0, 0, 0, 0.24),
-    0 0 34px rgba(57, 214, 255, 0.12);
+    0 0 18px rgba(255, 174, 73, 0.4);
+  box-shadow: none;
+  filter: drop-shadow(0 0 9px rgba(255, 190, 93, 0.16));
 }
 
 .layout-cyber-lab .today-banner .eyebrow {
@@ -998,10 +1008,12 @@ dl {
 .layout-cyber-lab .banner-score-runes span {
   color: #f4deb0;
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 9px;
 }
 
 .layout-cyber-lab .banner-score-runes strong {
   color: #ffd379;
+  font-size: 10px;
 }
 
 .layout-cyber-lab .banner-journal-trigger {
@@ -1018,12 +1030,13 @@ dl {
 }
 
 .layout-cyber-lab .banner-cloth {
-  fill: rgba(4, 12, 24, 0.5);
-  stroke: rgba(95, 224, 255, 0.2);
+  fill: transparent;
+  stroke: transparent;
 }
 
 .layout-cyber-lab .banner-line {
   stroke: rgba(128, 237, 255, 0.95);
+  filter: drop-shadow(0 0 5px rgba(57, 214, 255, 0.7));
 }
 
 .layout-cyber-lab .banner-dot {
@@ -1037,24 +1050,23 @@ dl {
 }
 
 .layout-lava-pit .recent-run-panel {
-  left: clamp(54px, 4.4vw, 78px);
-  top: clamp(104px, 13.5vh, 128px);
-  width: min(430px, 28vw);
-  border-color: rgba(255, 107, 26, 0.36);
-  background:
-    linear-gradient(180deg, rgba(23, 10, 5, 0.68), rgba(5, 3, 2, 0.44)),
-    rgba(11, 5, 3, 0.48);
+  left: clamp(72px, 5.6vw, 96px);
+  top: clamp(126px, 15.7vh, 150px);
+  width: min(370px, 25vw);
+  border: 0;
+  background: transparent;
   color: #ffd19a;
-  backdrop-filter: blur(2px);
-  transform: rotate(-1.1deg) skewX(1deg);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 203, 132, 0.08),
-    inset 0 -22px 34px rgba(0, 0, 0, 0.26),
-    0 0 26px rgba(255, 78, 14, 0.16);
+  backdrop-filter: none;
+  padding: 0;
+  transform: rotate(-0.8deg) skewX(1deg);
+  box-shadow: none;
+  filter:
+    drop-shadow(0 0 8px rgba(255, 92, 15, 0.44))
+    drop-shadow(0 2px 7px rgba(0, 0, 0, 0.9));
 }
 
 .layout-lava-pit .recent-run-panel::before {
-  border-color: rgba(255, 111, 35, 0.18);
+  display: none;
 }
 
 .layout-lava-pit .recent-run-title h2 {
@@ -1065,25 +1077,24 @@ dl {
 }
 
 .layout-lava-pit .today-banner {
-  left: 67%;
-  bottom: clamp(62px, 9vh, 96px);
-  width: min(650px, 43vw);
+  left: 67.4%;
+  bottom: clamp(66px, 9.5vh, 100px);
+  width: min(610px, 41vw);
   min-height: 150px;
   max-height: 176px;
-  padding: 16px 70px 30px;
+  padding: 14px 66px 30px;
   color: #ffd29a;
-  background:
-    radial-gradient(ellipse at 52% 18%, rgba(255, 118, 24, 0.16), transparent 54%),
-    linear-gradient(180deg, rgba(15, 7, 4, 0.54), rgba(5, 3, 2, 0.42));
-  border-color: rgba(255, 115, 31, 0.16);
-  border-radius: 44% 48% 40% 42% / 18% 18% 28% 28%;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   transform: translateX(-50%) rotate(0.4deg);
   text-shadow:
     0 0 9px rgba(255, 84, 12, 0.58),
     0 2px 7px rgba(0, 0, 0, 0.96);
-  box-shadow:
-    inset 0 0 38px rgba(255, 78, 14, 0.12),
-    0 0 28px rgba(255, 66, 9, 0.12);
+  box-shadow: none;
+  filter:
+    drop-shadow(0 0 9px rgba(255, 78, 14, 0.24))
+    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.78));
 }
 
 .layout-lava-pit .today-banner .eyebrow {
@@ -1104,6 +1115,7 @@ dl {
 
 .layout-lava-pit .banner-score-runes strong {
   color: #ffefbd;
+  font-size: 10px;
 }
 
 .layout-lava-pit .banner-journal-trigger {
@@ -1120,8 +1132,8 @@ dl {
 }
 
 .layout-lava-pit .banner-cloth {
-  fill: rgba(12, 4, 2, 0.48);
-  stroke: rgba(255, 116, 25, 0.2);
+  fill: transparent;
+  stroke: transparent;
 }
 
 .layout-lava-pit .banner-line {
