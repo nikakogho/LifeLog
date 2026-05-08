@@ -2,9 +2,10 @@ import { AlertTriangle, CalendarDays, Flame, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { DailyEntryForm } from './components/DailyEntryForm';
+import { LifeScene } from './components/LifeScene';
 import { fetchLifeLogState, saveDailyEntry } from './lib/api';
 import { todayKey } from './shared/date';
-import { deriveLifeStats } from './shared/scoring';
+import { deriveLifeStats, deriveSceneState } from './shared/scoring';
 import type { DailyEntryUpsert, LifeLogData } from './shared/schema';
 
 export function App() {
@@ -36,6 +37,7 @@ export function App() {
   }, []);
 
   const stats = useMemo(() => (data ? deriveLifeStats(data, todayKey()) : null), [data]);
+  const sceneState = useMemo(() => (stats ? deriveSceneState(stats) : null), [stats]);
 
   async function handleSave(entry: DailyEntryUpsert) {
     setIsSaving(true);
@@ -63,7 +65,7 @@ export function App() {
     );
   }
 
-  if (!data || !stats) {
+  if (!data || !stats || !sceneState) {
     return (
       <main className="app-shell centered-shell">
         <section className="state-panel" aria-label="LifeLog loading">
@@ -106,6 +108,8 @@ export function App() {
         />
 
         <div className="right-stack">
+          <LifeScene sceneState={sceneState} />
+
           <aside className="rpg-panel" aria-label="RPG status">
             <div className="section-header">
               <div>
