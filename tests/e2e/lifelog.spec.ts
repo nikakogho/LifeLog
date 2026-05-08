@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 
 test('creates a daily log, persists it, updates the dashboard, and renders the scene', async ({
   page,
@@ -28,14 +28,27 @@ test('creates a daily log, persists it, updates the dashboard, and renders the s
 
   const canvas = page.locator('canvas[data-lifelog-scene="true"]');
   await expect(canvas).toBeVisible();
-  const pixelCheck = await canvas.evaluate((element) => {
+  const sceneScreenshot = await page.locator('.life-scene-panel').screenshot();
+  const firstFrame = await readCanvasStats(canvas);
+  await page.waitForTimeout(500);
+  const secondFrame = await readCanvasStats(canvas);
+
+  expect(sceneScreenshot.byteLength).toBeGreaterThan(4_000);
+  expect(firstFrame.width).toBeGreaterThan(120);
+  expect(firstFrame.height).toBeGreaterThan(120);
+  expect(firstFrame.ok).toBe(true);
+  expect(Math.abs(firstFrame.checksum - secondFrame.checksum)).toBeGreaterThan(0);
+});
+
+async function readCanvasStats(canvas: Locator) {
+  return canvas.evaluate((element) => {
     const canvasElement = element as HTMLCanvasElement;
     const context =
       canvasElement.getContext('webgl2', { preserveDrawingBuffer: true }) ??
       canvasElement.getContext('webgl', { preserveDrawingBuffer: true });
 
     if (!context) {
-      return { ok: false, width: 0, height: 0, brightPixels: 0 };
+      return { ok: false, width: 0, height: 0, brightPixels: 0, checksum: 0 };
     }
 
     const width = context.drawingBufferWidth;
@@ -43,17 +56,15 @@ test('creates a daily log, persists it, updates the dashboard, and renders the s
     const pixels = new Uint8Array(width * height * 4);
     context.readPixels(0, 0, width, height, context.RGBA, context.UNSIGNED_BYTE, pixels);
     let brightPixels = 0;
+    let checksum = 0;
 
     for (let index = 0; index < pixels.length; index += 4) {
       if (pixels[index] + pixels[index + 1] + pixels[index + 2] > 45 && pixels[index + 3] > 0) {
         brightPixels += 1;
       }
+      checksum = (checksum + pixels[index] * 3 + pixels[index + 1] * 5 + pixels[index + 2] * 7) % 1_000_000_007;
     }
 
-    return { ok: brightPixels > width * height * 0.02, width, height, brightPixels };
+    return { ok: brightPixels > width * height * 0.02, width, height, brightPixels, checksum };
   });
-
-  expect(pixelCheck.width).toBeGreaterThan(120);
-  expect(pixelCheck.height).toBeGreaterThan(120);
-  expect(pixelCheck.ok).toBe(true);
-});
+}
