@@ -31,16 +31,20 @@ const RAIN_DROPS = [
 ];
 
 const RAIN_SPLASHES = [
-  { x: '18%', y: '69%', delay: '-0.7s', duration: '2.8s' },
-  { x: '30%', y: '76%', delay: '-2.1s', duration: '3.4s' },
-  { x: '47%', y: '70%', delay: '-1.2s', duration: '3s' },
-  { x: '58%', y: '83%', delay: '-2.8s', duration: '3.6s' },
-  { x: '72%', y: '78%', delay: '-0.4s', duration: '2.9s' },
-  { x: '84%', y: '65%', delay: '-1.9s', duration: '3.3s' },
-  { x: '22%', y: '82%', delay: '-3.4s', duration: '3.1s' },
-  { x: '40%', y: '73%', delay: '-2.7s', duration: '2.8s' },
-  { x: '64%', y: '70%', delay: '-3.9s', duration: '3.4s' },
-  { x: '91%', y: '76%', delay: '-3.1s', duration: '3s' },
+  { x: '18%', y: '69%', delay: '-0.7s', duration: '1.55s', scale: '0.92', tilt: '-5deg' },
+  { x: '30%', y: '76%', delay: '-1.1s', duration: '1.7s', scale: '1.18', tilt: '2deg' },
+  { x: '47%', y: '70%', delay: '-0.2s', duration: '1.48s', scale: '1', tilt: '-2deg' },
+  { x: '58%', y: '67%', delay: '-1.8s', duration: '1.84s', scale: '1.08', tilt: '4deg' },
+  { x: '72%', y: '65%', delay: '-0.4s', duration: '1.62s', scale: '0.96', tilt: '-3deg' },
+  { x: '84%', y: '65%', delay: '-1.3s', duration: '1.74s', scale: '0.9', tilt: '3deg' },
+  { x: '22%', y: '82%', delay: '-1.6s', duration: '1.58s', scale: '1.2', tilt: '5deg' },
+  { x: '40%', y: '73%', delay: '-0.9s', duration: '1.44s', scale: '0.98', tilt: '-4deg' },
+  { x: '64%', y: '70%', delay: '-1.9s', duration: '1.68s', scale: '0.94', tilt: '2deg' },
+  { x: '91%', y: '64%', delay: '-1.2s', duration: '1.52s', scale: '0.92', tilt: '-2deg' },
+  { x: '12%', y: '78%', delay: '-1.4s', duration: '1.64s', scale: '0.86', tilt: '4deg' },
+  { x: '36%', y: '66%', delay: '-0.5s', duration: '1.5s', scale: '0.82', tilt: '-3deg' },
+  { x: '53%', y: '76%', delay: '-1.5s', duration: '1.72s', scale: '1.06', tilt: '3deg' },
+  { x: '79%', y: '67%', delay: '-0.8s', duration: '1.6s', scale: '0.98', tilt: '-4deg' },
 ];
 
 const EMBERS = [
@@ -102,9 +106,22 @@ export function WorldBackdrop({ backdrop, scene }: WorldBackdropProps) {
                     '--splash-y': splash.y,
                     '--splash-delay': splash.delay,
                     '--splash-duration': splash.duration,
+                    '--splash-scale': splash.scale,
+                    '--splash-tilt': splash.tilt,
                   } as CSSProperties
                 }
-              />
+              >
+                <span className="splash-impact" />
+                <span className="splash-ring splash-ring-primary" />
+                <span className="splash-ring splash-ring-secondary" />
+                <span className="splash-crown" />
+                <span className="splash-droplet splash-droplet-far-left" />
+                <span className="splash-droplet splash-droplet-left" />
+                <span className="splash-droplet splash-droplet-center" />
+                <span className="splash-droplet splash-droplet-right" />
+                <span className="splash-droplet splash-droplet-far-right" />
+                <span className="splash-mist" />
+              </span>
             ))}
           </div>
         ) : null}

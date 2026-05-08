@@ -8,8 +8,22 @@ type SceneAudioProps = {
 
 export function SceneAudio({ scene }: SceneAudioProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const isMutedRef = useRef(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaybackBlocked, setIsPlaybackBlocked] = useState(false);
+
+  async function attemptPlayback(audio: HTMLAudioElement) {
+    audio.muted = false;
+
+    try {
+      await audio.play();
+      setIsPlaybackBlocked(false);
+      return true;
+    } catch {
+      setIsPlaybackBlocked(true);
+      return false;
+    }
+  }
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -20,15 +34,20 @@ export function SceneAudio({ scene }: SceneAudioProps) {
     audio.volume = scene.audio.volume;
     audio.muted = false;
     audio.currentTime = 0;
+    isMutedRef.current = false;
     setIsMuted(false);
     setIsPlaybackBlocked(false);
 
-    const playPromise = audio.play();
-    if (playPromise) {
-      playPromise.then(() => setIsPlaybackBlocked(false)).catch(() => setIsPlaybackBlocked(true));
-    }
+    void attemptPlayback(audio);
+
+    const settledPlaybackTimer = window.setTimeout(() => {
+      if (!isMutedRef.current && audio.paused) {
+        void attemptPlayback(audio);
+      }
+    }, 1000);
 
     return () => {
+      window.clearTimeout(settledPlaybackTimer);
       audio.pause();
     };
   }, [scene]);
@@ -48,7 +67,7 @@ export function SceneAudio({ scene }: SceneAudioProps) {
         return;
       }
 
-      audio.play().then(() => setIsPlaybackBlocked(false)).catch(() => setIsPlaybackBlocked(true));
+      void attemptPlayback(audio);
     }
 
     window.addEventListener('pointerdown', retryPlayback, { once: true });
@@ -66,32 +85,21 @@ export function SceneAudio({ scene }: SceneAudioProps) {
       return;
     }
 
-    if (!isMuted && isPlaybackBlocked) {
-      audio.muted = false;
-      try {
-        await audio.play();
-        setIsPlaybackBlocked(false);
-      } catch {
-        setIsPlaybackBlocked(true);
-      }
-      return;
-    }
-
     if (!isMuted) {
       audio.pause();
+      isMutedRef.current = true;
       setIsMuted(true);
       setIsPlaybackBlocked(false);
       return;
     }
 
-    audio.muted = false;
-    try {
-      await audio.play();
+    const didStart = await attemptPlayback(audio);
+    if (didStart) {
+      isMutedRef.current = false;
       setIsMuted(false);
-      setIsPlaybackBlocked(false);
-    } catch {
+    } else {
+      isMutedRef.current = true;
       setIsMuted(true);
-      setIsPlaybackBlocked(true);
     }
   }
 
