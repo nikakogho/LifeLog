@@ -6,8 +6,10 @@ test('creates a daily log, persists it, updates the dashboard, and shows the 2D 
   await page.goto('/');
 
   await expect(page.getByLabel('Fantasy world focus')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Open log' })).toBeVisible();
-  await page.getByRole('button', { name: 'Open log' }).click();
+  await expect(page.getByRole('img', { name: 'History banner chart' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Recent run' }).click();
+  await expect(page.getByLabel('Recent run panel')).toBeVisible();
+  await page.getByRole('button', { name: 'Open daily log' }).click();
 
   const note = `E2E persistence ${testInfo.project.name}`;
   await setScore(page, 'Mood', 9);
@@ -29,8 +31,7 @@ test('creates a daily log, persists it, updates the dashboard, and shows the 2D 
 
   await expect(page.getByLabel('Fantasy world focus')).toBeVisible();
   await expect(page.getByLabel('Today summary')).toContainText(note);
-  await expect(page.getByLabel('Today summary')).toContainText('A castle jumped regions.');
-  await page.getByRole('button', { name: 'Open log' }).click();
+  await page.getByRole('button', { name: 'Open daily log' }).click();
   await expect(page.getByLabel('What happened today')).toHaveValue(note);
   await expect(page.getByLabel(/Dream/)).toHaveValue('A castle jumped regions.');
   await expect(page.getByText('470 XP')).toBeVisible();
@@ -43,12 +44,13 @@ test('creates a daily log, persists it, updates the dashboard, and shows the 2D 
 
   await page.getByRole('button', { name: 'Close journal' }).click();
   await expect(page.getByLabel('Fantasy world focus')).toBeVisible();
-  await expect(page.getByLabel('Today summary')).toContainText('A castle jumped regions.');
   await expect(page.getByLabel('Today summary')).toContainText(note);
-  await expect(page.getByLabel('Castle history banner')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'History banner chart' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Recent run' }).click();
+  await expect(page.getByLabel('Recent run panel')).toBeVisible();
   await expect(page.getByRole('img', { name: 'History banner chart' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Open log' }).click();
+  await page.getByRole('button', { name: 'Open daily log' }).click();
   await expect(page.getByLabel('Daily scores')).toBeVisible();
 });
 

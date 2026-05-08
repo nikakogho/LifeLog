@@ -1,5 +1,5 @@
-import { BookOpen, Castle, Moon, Sparkles } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { BarChart3, Castle, ChevronDown, Sparkles, X } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
 import { formatReadableDate } from '../shared/date';
 import { dailyScore, type LifeStats } from '../shared/scoring';
 import type { DailyEntry, LifeLogData } from '../shared/schema';
@@ -13,17 +13,45 @@ type WorldFocusProps = {
 };
 
 export function WorldFocus({ data, entry, date, stats, onOpenJournal }: WorldFocusProps) {
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const score = entry ? dailyScore(entry, data.metrics) : null;
   const recentPoints = stats.dailyPoints.slice(-18);
+  const notePreview = entry?.note.trim() || entry?.dream.trim() || 'The ledger is waiting for today.';
 
   return (
     <section className="world-focus" aria-label="Fantasy world focus">
-      <button className="open-journal-button" type="button" onClick={onOpenJournal}>
-        <BookOpen size={18} aria-hidden="true" />
-        Open log
-      </button>
+      <div className="history-wall">
+        <button
+          className="history-tab-button"
+          type="button"
+          aria-controls="recent-run-panel"
+          aria-expanded={isHistoryOpen}
+          onClick={() => setIsHistoryOpen((isOpen) => !isOpen)}
+        >
+          <BarChart3 size={15} aria-hidden="true" />
+          Recent run
+        </button>
 
-      <article className="today-plaque" aria-label="Today summary">
+        {isHistoryOpen ? (
+          <article className="recent-run-panel" id="recent-run-panel" aria-label="Recent run panel">
+            <div className="recent-run-title">
+              <Castle size={18} aria-hidden="true" />
+              <h2>Recent run</h2>
+              <button
+                className="history-close-button"
+                type="button"
+                aria-label="Close recent run"
+                onClick={() => setIsHistoryOpen(false)}
+              >
+                <X size={15} aria-hidden="true" />
+              </button>
+            </div>
+            <BannerChart points={recentPoints} />
+          </article>
+        ) : null}
+      </div>
+
+      <article className="today-banner" aria-label="Today summary">
         <header>
           <div>
             <p className="eyebrow">{formatReadableDate(date)}</p>
@@ -32,38 +60,38 @@ export function WorldFocus({ data, entry, date, stats, onOpenJournal }: WorldFoc
           <Sparkles size={24} aria-hidden="true" />
         </header>
 
-        <div className="today-plaque-grid">
-          <section>
-            <h2>
-              <Moon size={17} aria-hidden="true" /> Dream
-            </h2>
-            <p>{entry?.dream.trim() || 'No dream logged yet.'}</p>
-          </section>
-          <section>
-            <h2>What happened today</h2>
-            <p>{entry?.note.trim() || 'No note logged yet.'}</p>
-          </section>
-        </div>
-
-        <div className="score-runes" aria-label="Metric scores">
+        <p className="today-banner-copy">{notePreview}</p>
+        <div className="banner-score-runes" aria-label="Metric scores">
           {data.metrics.map((metric) => (
-            <span key={metric.id} style={{ '--metric-color': metric.color } as CSSProperties}>
-              {metric.label}
+            <span
+              aria-label={`${metric.label} score ${entry?.metrics[metric.id]?.score ?? 'not logged'}`}
+              key={metric.id}
+              style={{ '--metric-color': metric.color } as CSSProperties}
+            >
+              {compactMetricLabel(metric.label)}
               <strong>{entry?.metrics[metric.id]?.score ?? '-'}</strong>
             </span>
           ))}
         </div>
-      </article>
 
-      <article className="castle-banner" aria-label="Castle history banner">
-        <div className="banner-title">
-          <Castle size={20} aria-hidden="true" />
-          <h2>Recent run</h2>
-        </div>
-        <BannerChart points={recentPoints} />
+        <button className="banner-journal-trigger" type="button" aria-label="Open daily log" onClick={onOpenJournal}>
+          <ChevronDown size={24} aria-hidden="true" />
+        </button>
       </article>
     </section>
   );
+}
+
+function compactMetricLabel(label: string): string {
+  if (label === 'AI Safety Research') {
+    return 'AI Safety';
+  }
+
+  if (label === 'Socializing') {
+    return 'Social';
+  }
+
+  return label;
 }
 
 function BannerChart({ points }: { points: LifeStats['dailyPoints'] }) {
@@ -90,7 +118,7 @@ function BannerChart({ points }: { points: LifeStats['dailyPoints'] }) {
 
   return (
     <svg className="banner-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="History banner chart">
-      <path className="banner-cloth" d="M16 18h728v96l-42 20-42-20-42 20-42-20-42 20-42-20-42 20-42-20-42 20-42-20-42 20-42-20-42 20-42-20-42 20-42-20-42 20z" />
+      <rect className="banner-cloth" x="18" y="18" width="724" height="112" rx="7" />
       <polyline className="banner-line" points={pathPoints} />
       {points.map((point, index) => {
         const x = points.length === 1 ? width / 2 : padding + index * xStep;

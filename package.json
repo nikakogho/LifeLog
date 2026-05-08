@@ -34,6 +34,8 @@
     "wait-on": "^9.0.5"
   },
   "dependencies": {
+    "@fontsource/cinzel": "^5.2.8",
+    "@fontsource/im-fell-english": "^5.2.6",
     "@vitejs/plugin-react": "^6.0.1",
     "concurrently": "^9.2.1",
     "express": "^5.2.1",

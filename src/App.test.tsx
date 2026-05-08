@@ -35,7 +35,7 @@ describe('App', () => {
     render(<App />);
 
     expect(await screen.findByLabelText('Fantasy world focus')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /open log/i }));
+    await userEvent.click(screen.getByRole('button', { name: /open daily log/i }));
     expect(await screen.findByText('0 XP')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('What happened today'), 'Saved from the app');
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
@@ -61,12 +61,14 @@ describe('App', () => {
 
     render(<App />);
 
-    expect(await screen.findByLabelText('Fantasy world focus')).toHaveTextContent('Castle fog');
-    expect(screen.getByLabelText('Castle history banner')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /open log/i }));
+    expect(await screen.findByLabelText('Fantasy world focus')).toHaveTextContent('Saved from the app');
+    expect(screen.queryByLabelText('Recent run panel')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /recent run/i }));
+    expect(screen.getByLabelText('Recent run panel')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /open daily log/i }));
     expect(screen.getByLabelText('Daily scores')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /close journal/i }));
-    expect(screen.getByLabelText('Fantasy world focus')).toHaveTextContent('Castle fog');
+    expect(screen.getByLabelText('Fantasy world focus')).toHaveTextContent('Saved from the app');
   });
 
   it('shows an API error state', async () => {

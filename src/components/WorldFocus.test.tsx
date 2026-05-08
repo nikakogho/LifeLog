@@ -23,9 +23,13 @@ describe('WorldFocus', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Today summary')).toHaveTextContent('A tower under rain');
+    expect(screen.getByLabelText('Today summary')).toHaveTextContent('A focused day in the keep');
+    expect(screen.queryByRole('img', { name: 'History banner chart' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /recent run/i }));
     expect(screen.getByRole('img', { name: 'History banner chart' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /open log/i }));
+
+    await user.click(screen.getByRole('button', { name: /open daily log/i }));
 
     expect(onOpenJournal).toHaveBeenCalledOnce();
   });
