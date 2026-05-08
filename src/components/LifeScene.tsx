@@ -29,7 +29,7 @@ export function LifeScene({ sceneState }: LifeSceneProps) {
     let renderer: THREE.WebGLRenderer;
 
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
     } catch {
       setIsFallback(true);
       return;
@@ -72,10 +72,10 @@ export function LifeScene({ sceneState }: LifeSceneProps) {
     resizeObserver.observe(hostElement);
     resize();
 
-    const clock = new THREE.Clock();
+    const startedAt = performance.now();
 
-    function animate() {
-      const elapsed = clock.getElapsedTime();
+    function animate(timestamp = performance.now()) {
+      const elapsed = (timestamp - startedAt) / 1000;
       realm.rotation.y = Math.sin(elapsed * 0.22) * 0.05;
       realm.position.y = Math.sin(elapsed * 0.7) * 0.05;
       fogBands.children.forEach((band, index) => {
