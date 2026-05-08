@@ -1,9 +1,141 @@
+import { AlertTriangle, CalendarDays, Flame, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { DailyEntryForm } from './components/DailyEntryForm';
+import { fetchLifeLogState, saveDailyEntry } from './lib/api';
+import { todayKey } from './shared/date';
+import { deriveLifeStats } from './shared/scoring';
+import type { DailyEntryUpsert, LifeLogData } from './shared/schema';
+
 export function App() {
+  const [data, setData] = useState<LifeLogData | null>(null);
+  const [selectedDate, setSelectedDate] = useState(() => todayKey());
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+
+    fetchLifeLogState()
+      .then((state) => {
+        if (isActive) {
+          setData(state);
+          setLoadError(null);
+        }
+      })
+      .catch(() => {
+        if (isActive) {
+          setLoadError('LifeLog API is not responding');
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  const stats = useMemo(() => (data ? deriveLifeStats(data, todayKey()) : null), [data]);
+
+  async function handleSave(entry: DailyEntryUpsert) {
+    setIsSaving(true);
+    setSaveError(null);
+
+    try {
+      const response = await saveDailyEntry(selectedDate, entry);
+      setData(response.state);
+    } catch {
+      setSaveError('Could not save today');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  if (loadError) {
+    return (
+      <main className="app-shell centered-shell">
+        <section className="state-panel" role="alert">
+          <AlertTriangle size={24} aria-hidden="true" />
+          <h1>LifeLog</h1>
+          <p>{loadError}</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (!data || !stats) {
+    return (
+      <main className="app-shell centered-shell">
+        <section className="state-panel" aria-label="LifeLog loading">
+          <Sparkles size={24} aria-hidden="true" />
+          <h1>LifeLog</h1>
+          <p>Loading</p>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="app-shell">
-      <section className="loading-panel" aria-label="LifeLog loading">
-        <p>LifeLog</p>
-      </section>
+      <header className="top-bar">
+        <div>
+          <p className="eyebrow">LifeLog</p>
+          <h1>Level {stats.level}</h1>
+        </div>
+        <div className="status-cluster" aria-label="Life status">
+          <span>
+            <Flame size={17} aria-hidden="true" /> {stats.streak} day streak
+          </span>
+          <span>
+            <Sparkles size={17} aria-hidden="true" /> {stats.totalXp} XP
+          </span>
+          <span>
+            <CalendarDays size={17} aria-hidden="true" /> {Object.keys(data.entries).length} logs
+          </span>
+        </div>
+      </header>
+
+      <div className="workspace-grid">
+        <DailyEntryForm
+          date={selectedDate}
+          metrics={data.metrics}
+          entry={data.entries[selectedDate]}
+          isSaving={isSaving}
+          onDateChange={setSelectedDate}
+          onSave={handleSave}
+        />
+
+        <aside className="rpg-panel" aria-label="RPG status">
+          <div className="section-header">
+            <div>
+              <p className="eyebrow">Character sheet</p>
+              <h2>Level {stats.level}</h2>
+            </div>
+            <strong>{stats.levelProgress}/500</strong>
+          </div>
+          <div className="level-track" aria-label="Level progress">
+            <span style={{ width: `${(stats.levelProgress / 500) * 100}%` }} />
+          </div>
+          <dl className="signal-list">
+            <div>
+              <dt>Best stat</dt>
+              <dd>{stats.bestMetric?.label ?? 'Resting'}</dd>
+            </div>
+            <div>
+              <dt>Soft spot</dt>
+              <dd>{stats.softSpotMetric?.label ?? 'Resting'}</dd>
+            </div>
+            <div>
+              <dt>7 day trend</dt>
+              <dd>{stats.trendDelta === null ? 'New run' : `${stats.trendDelta > 0 ? '+' : ''}${stats.trendDelta}`}</dd>
+            </div>
+          </dl>
+          {saveError ? (
+            <p className="save-error" role="alert">
+              {saveError}
+            </p>
+          ) : null}
+        </aside>
+      </div>
     </main>
   );
 }
