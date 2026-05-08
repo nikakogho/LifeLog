@@ -11,6 +11,8 @@ test('creates a daily log, persists it, updates the dashboard, and shows the 2D 
     'src',
     '/audio/light_rain.wav',
   );
+  expect(await page.locator('.rain-drop').count()).toBeGreaterThan(18);
+  await expect(page.getByRole('button', { name: /disable sound|enable sound/i })).toBeVisible();
   await expect(page.getByRole('img', { name: 'History banner chart' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Recent run' }).click();
   await expect(page.getByLabel('Recent run panel')).toBeVisible();
@@ -72,7 +74,19 @@ test('loads the cyber lab scene with its own art, audio, and overlay layout', as
     '/audio/cyber-lab-hum.wav',
   );
 
-  await page.getByRole('button', { name: 'Recent run' }).click();
+  await expect(page.getByLabel('Recent run panel')).toBeVisible();
+  await page.getByRole('button', { name: 'Open daily log' }).click();
+  await expect(page.getByLabel('Daily scores')).toBeVisible();
+});
+
+test('loads the lava pit scene with embers, audio, and direct overlays', async ({ page }) => {
+  await page.goto('/?scene=lava-pit');
+
+  await expect(page.locator('.world-backdrop')).toHaveAttribute('data-scene', 'lava-pit');
+  await expect(page.getByRole('img', { name: 'Volcanic lava pit fortress with spikes and a skeletal dragon' })).toBeVisible();
+  await expect(page.locator('.world-focus')).toHaveClass(/layout-lava-pit/);
+  await expect(page.locator('audio[data-scene-audio="lava-pit"]')).toHaveAttribute('src', '/audio/lava-rumble.wav');
+  await expect(page.locator('.ember-spark')).toHaveCount(9);
   await expect(page.getByLabel('Recent run panel')).toBeVisible();
   await page.getByRole('button', { name: 'Open daily log' }).click();
   await expect(page.getByLabel('Daily scores')).toBeVisible();

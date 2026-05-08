@@ -51,6 +51,8 @@ describe('WorldFocus', () => {
 
     expect(screen.getByLabelText('Fantasy world focus')).toHaveClass('layout-cyber-lab');
     expect(screen.getByLabelText('Today summary')).toHaveTextContent('The lab console is waiting for today');
+    expect(screen.getByLabelText('Recent run panel')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /recent run/i })).not.toBeInTheDocument();
   });
 });
 

@@ -1,6 +1,10 @@
-export type WorldSceneId = 'castle-courtyard' | 'cyber-lab';
+export type WorldSceneId = 'castle-courtyard' | 'cyber-lab' | 'lava-pit';
 
-export type WorldSceneLayout = 'castle' | 'cyber-lab';
+export type WorldSceneLayout = 'castle' | 'cyber-lab' | 'lava-pit';
+
+export type WorldSceneHistoryDisplay = 'button' | 'direct';
+
+export type WorldSceneAmbientEffect = 'rain' | 'embers';
 
 export type WorldSceneAudio = {
   url: string;
@@ -15,6 +19,8 @@ export type WorldScene = {
   backgroundUrl: string;
   backgroundAlt: string;
   emptyTodayText: string;
+  historyDisplay: WorldSceneHistoryDisplay;
+  ambientEffect?: WorldSceneAmbientEffect;
   audio: WorldSceneAudio;
 };
 
@@ -26,6 +32,8 @@ export const WORLD_SCENES: WorldScene[] = [
     backgroundUrl: '/backgrounds/lifelog-castle-courtyard.png',
     backgroundAlt: 'Fantasy castle courtyard with a moonlit writing desk',
     emptyTodayText: 'The ledger is waiting for today.',
+    historyDisplay: 'button',
+    ambientEffect: 'rain',
     audio: {
       url: '/audio/light_rain.wav',
       label: 'Light rain ambience',
@@ -39,10 +47,26 @@ export const WORLD_SCENES: WorldScene[] = [
     backgroundUrl: '/backgrounds/lifelog-cyber-lab.png',
     backgroundAlt: 'Cyberpunk laboratory bench overlooking a neon city at night',
     emptyTodayText: 'The lab console is waiting for today.',
+    historyDisplay: 'direct',
     audio: {
       url: '/audio/cyber-lab-hum.wav',
       label: 'Cyber lab hum ambience',
       volume: 0.34,
+    },
+  },
+  {
+    id: 'lava-pit',
+    name: 'Ashen Dragon Caldera',
+    layout: 'lava-pit',
+    backgroundUrl: '/backgrounds/lifelog-lava-pit.png',
+    backgroundAlt: 'Volcanic lava pit fortress with spikes and a skeletal dragon',
+    emptyTodayText: 'The obsidian altar waits for today.',
+    historyDisplay: 'direct',
+    ambientEffect: 'embers',
+    audio: {
+      url: '/audio/lava-rumble.wav',
+      label: 'Lava rumble ambience',
+      volume: 0.38,
     },
   },
 ];

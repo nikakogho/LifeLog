@@ -24,6 +24,21 @@ describe('WorldBackdrop', () => {
       screen.getByRole('img', { name: 'Cyberpunk laboratory bench overlooking a neon city at night' }),
     ).toBeInTheDocument();
   });
+
+  it('keeps castle rain effects even when the score weather is not rainy', () => {
+    const snowyBackdrop = { ...backdrop, environment: 'snowy' as const };
+    const { container } = render(<WorldBackdrop backdrop={snowyBackdrop} scene={WORLD_SCENES[0]} />);
+
+    expect(container.querySelectorAll('.rain-drop').length).toBeGreaterThan(8);
+    expect(container.querySelectorAll('.rain-splash').length).toBeGreaterThan(3);
+  });
+
+  it('renders lava embers for the lava pit scene', () => {
+    const { container } = render(<WorldBackdrop backdrop={backdrop} scene={WORLD_SCENES[2]} />);
+
+    expect(screen.getByLabelText('Ashen Dragon Caldera rainy backdrop')).toHaveAttribute('data-scene', 'lava-pit');
+    expect(container.querySelectorAll('.ember-spark').length).toBeGreaterThan(5);
+  });
 });
 
 const backdrop: BackdropState = {

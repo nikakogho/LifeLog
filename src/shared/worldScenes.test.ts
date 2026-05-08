@@ -5,6 +5,7 @@ describe('world scene selection', () => {
   it('selects a requested scene from the URL query', () => {
     expect(selectWorldScene('?scene=cyber-lab').id).toBe('cyber-lab');
     expect(selectWorldScene('?scene=castle-courtyard').id).toBe('castle-courtyard');
+    expect(selectWorldScene('?scene=lava-pit').id).toBe('lava-pit');
   });
 
   it('falls back to a random scene when no valid scene is requested', () => {

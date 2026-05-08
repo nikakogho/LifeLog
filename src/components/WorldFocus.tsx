@@ -19,34 +19,40 @@ export function WorldFocus({ data, entry, date, scene, stats, onOpenJournal }: W
   const score = entry ? dailyScore(entry, data.metrics) : null;
   const recentPoints = stats.dailyPoints.slice(-18);
   const notePreview = entry?.note.trim() || entry?.dream.trim() || scene.emptyTodayText;
+  const isHistoryDirect = scene.historyDisplay === 'direct';
+  const shouldShowHistory = isHistoryDirect || isHistoryOpen;
 
   return (
     <section className={`world-focus scene-${scene.id} layout-${scene.layout}`} aria-label="Fantasy world focus">
-      <div className="history-wall">
-        <button
-          className="history-tab-button"
-          type="button"
-          aria-controls="recent-run-panel"
-          aria-expanded={isHistoryOpen}
-          onClick={() => setIsHistoryOpen((isOpen) => !isOpen)}
-        >
-          <BarChart3 size={15} aria-hidden="true" />
-          Recent run
-        </button>
+      <div className={`history-wall${isHistoryDirect ? ' is-direct' : ''}`}>
+        {!isHistoryDirect ? (
+          <button
+            className="history-tab-button"
+            type="button"
+            aria-controls="recent-run-panel"
+            aria-expanded={isHistoryOpen}
+            onClick={() => setIsHistoryOpen((isOpen) => !isOpen)}
+          >
+            <BarChart3 size={15} aria-hidden="true" />
+            Recent run
+          </button>
+        ) : null}
 
-        {isHistoryOpen ? (
+        {shouldShowHistory ? (
           <article className="recent-run-panel" id="recent-run-panel" aria-label="Recent run panel">
             <div className="recent-run-title">
               <Castle size={18} aria-hidden="true" />
               <h2>Recent run</h2>
-              <button
-                className="history-close-button"
-                type="button"
-                aria-label="Close recent run"
-                onClick={() => setIsHistoryOpen(false)}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
+              {!isHistoryDirect ? (
+                <button
+                  className="history-close-button"
+                  type="button"
+                  aria-label="Close recent run"
+                  onClick={() => setIsHistoryOpen(false)}
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              ) : null}
             </div>
             <BannerChart points={recentPoints} />
           </article>

@@ -1,4 +1,4 @@
-import { Volume2 } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { WorldScene } from '../shared/worldScenes';
 
@@ -8,7 +8,7 @@ type SceneAudioProps = {
 
 export function SceneAudio({ scene }: SceneAudioProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [isBlocked, setIsBlocked] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -18,13 +18,10 @@ export function SceneAudio({ scene }: SceneAudioProps) {
 
     audio.volume = scene.audio.volume;
     audio.currentTime = 0;
-    setIsBlocked(false);
 
     const playPromise = audio.play();
     if (playPromise) {
-      playPromise
-        .then(() => setIsBlocked(false))
-        .catch(() => setIsBlocked(true));
+      playPromise.then(() => setIsMuted(false)).catch(() => setIsMuted(true));
     }
 
     return () => {
@@ -32,17 +29,23 @@ export function SceneAudio({ scene }: SceneAudioProps) {
     };
   }, [scene]);
 
-  async function handleEnableSound() {
+  async function handleSoundToggle() {
     const audio = audioRef.current;
     if (!audio) {
       return;
     }
 
+    if (!isMuted) {
+      audio.pause();
+      setIsMuted(true);
+      return;
+    }
+
     try {
       await audio.play();
-      setIsBlocked(false);
+      setIsMuted(false);
     } catch {
-      setIsBlocked(true);
+      setIsMuted(true);
     }
   }
 
@@ -57,12 +60,16 @@ export function SceneAudio({ scene }: SceneAudioProps) {
         data-scene-audio={scene.id}
         aria-label={scene.audio.label}
       />
-      {isBlocked ? (
-        <button className="scene-audio-button" type="button" onClick={handleEnableSound}>
-          <Volume2 size={15} aria-hidden="true" />
-          Enable sound
-        </button>
-      ) : null}
+      <button
+        className={`scene-audio-button${isMuted ? ' is-muted' : ''}`}
+        type="button"
+        aria-label={isMuted ? 'Enable sound' : 'Disable sound'}
+        title={isMuted ? 'Enable sound' : 'Disable sound'}
+        aria-pressed={!isMuted}
+        onClick={handleSoundToggle}
+      >
+        {isMuted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+      </button>
     </>
   );
 }

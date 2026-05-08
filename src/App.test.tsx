@@ -1,12 +1,17 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { todayKey } from './shared/date';
 import { createEmptyState, type LifeLogData } from './shared/schema';
 import { App } from './App';
 
+beforeEach(() => {
+  window.history.replaceState(null, '', '/?scene=castle-courtyard');
+});
+
 afterEach(() => {
   vi.unstubAllGlobals();
+  window.history.replaceState(null, '', '/');
 });
 
 describe('App', () => {
