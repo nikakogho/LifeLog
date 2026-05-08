@@ -1,11 +1,12 @@
-import { AlertTriangle, CalendarDays, Flame, Sparkles } from 'lucide-react';
+import { AlertTriangle, CalendarDays, Flame, PanelRightClose, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { DailyEntryForm } from './components/DailyEntryForm';
-import { LifeScene } from './components/LifeScene';
+import { WorldBackdrop } from './components/WorldBackdrop';
+import { WorldFocus } from './components/WorldFocus';
 import { fetchLifeLogState, saveDailyEntry } from './lib/api';
 import { todayKey } from './shared/date';
-import { deriveLifeStats, deriveSceneState } from './shared/scoring';
+import { deriveBackdropState, deriveLifeStats } from './shared/scoring';
 import type { DailyEntryUpsert, LifeLogData } from './shared/schema';
 
 export function App() {
@@ -14,6 +15,7 @@ export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isJournalOpen, setIsJournalOpen] = useState(true);
 
   useEffect(() => {
     let isActive = true;
@@ -37,7 +39,7 @@ export function App() {
   }, []);
 
   const stats = useMemo(() => (data ? deriveLifeStats(data, todayKey()) : null), [data]);
-  const sceneState = useMemo(() => (stats ? deriveSceneState(stats) : null), [stats]);
+  const backdropState = useMemo(() => (stats ? deriveBackdropState(stats) : null), [stats]);
 
   async function handleSave(entry: DailyEntryUpsert) {
     setIsSaving(true);
@@ -65,7 +67,7 @@ export function App() {
     );
   }
 
-  if (!data || !stats || !sceneState) {
+  if (!data || !stats || !backdropState) {
     return (
       <main className="app-shell centered-shell">
         <section className="state-panel" aria-label="LifeLog loading">
@@ -79,8 +81,9 @@ export function App() {
 
   return (
     <main className="app-shell">
-      <LifeScene sceneState={sceneState} />
+      <WorldBackdrop backdrop={backdropState} />
 
+      {isJournalOpen ? (
       <div className="app-content">
         <header className="top-bar">
           <div>
@@ -98,6 +101,14 @@ export function App() {
               <CalendarDays size={17} aria-hidden="true" /> {Object.keys(data.entries).length} logs
             </span>
           </div>
+          <button
+            className="icon-action"
+            type="button"
+            aria-label="Close journal"
+            onClick={() => setIsJournalOpen(false)}
+          >
+            <PanelRightClose size={19} aria-hidden="true" />
+          </button>
         </header>
 
         <div className="workspace-grid">
@@ -151,6 +162,15 @@ export function App() {
           </div>
         </div>
       </div>
+      ) : (
+        <WorldFocus
+          data={data}
+          entry={data.entries[selectedDate]}
+          date={selectedDate}
+          stats={stats}
+          onOpenJournal={() => setIsJournalOpen(true)}
+        />
+      )}
     </main>
   );
 }

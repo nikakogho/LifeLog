@@ -29,11 +29,12 @@ export type LifeStats = {
   dailyPoints: DailyPoint[];
 };
 
-export type SceneState = {
+export type BackdropEnvironment = 'sunny' | 'rainy' | 'snowy' | 'muddy' | 'slime';
+
+export type BackdropState = {
   variant: number;
   realmName: string;
-  lightScore: number;
-  fogDensity: number;
+  environment: BackdropEnvironment;
   energy: number;
   accentColor: string;
 };
@@ -117,13 +118,10 @@ export function deriveLifeStats(data: LifeLogData, anchorDate = todayKey()): Lif
   };
 }
 
-export function deriveSceneState(stats: LifeStats, now = new Date()): SceneState {
+export function deriveBackdropState(stats: LifeStats, now = new Date()): BackdropState {
   const variant = Math.floor(now.getHours() / 6) % 4;
-  const trendBoost = stats.trendDelta ?? 0;
   const baseLight = stats.currentAverage ?? 5;
-  const lightScore = clamp(baseLight + trendBoost / 2, 0, 10);
   const energy = clamp((stats.bestMetric?.currentAverage ?? baseLight) / 10, 0.2, 1);
-  const fogDensity = clamp(0.62 - lightScore / 22 + Math.max(0, -trendBoost) / 18, 0.18, 0.72);
   const realmName = ['Lair of Ember Notes', 'Moonlit Keep', 'Dungeon of Deep Work', 'Glass Castle Drift'][
     variant
   ];
@@ -131,11 +129,41 @@ export function deriveSceneState(stats: LifeStats, now = new Date()): SceneState
   return {
     variant,
     realmName,
-    lightScore: roundToTenth(lightScore),
-    fogDensity: roundToTenth(fogDensity),
+    environment: chooseBackdropEnvironment(stats, variant),
     energy: roundToTenth(energy),
     accentColor: stats.bestMetric?.color ?? '#21c7a8',
   };
+}
+
+function chooseBackdropEnvironment(stats: LifeStats, variant: number): BackdropEnvironment {
+  const average = stats.currentAverage;
+  const delta = stats.trendDelta ?? 0;
+
+  if (average === null) {
+    return ['rainy', 'snowy', 'muddy', 'slime'][variant] as BackdropEnvironment;
+  }
+
+  if (delta <= -1.5) {
+    return 'rainy';
+  }
+
+  if (average >= 8) {
+    return 'sunny';
+  }
+
+  if (average <= 4.2) {
+    return 'muddy';
+  }
+
+  if (stats.bestMetric?.id === 'books') {
+    return 'snowy';
+  }
+
+  if (stats.bestMetric?.id === 'ai-safety-research') {
+    return 'slime';
+  }
+
+  return ['sunny', 'rainy', 'snowy', 'slime'][variant] as BackdropEnvironment;
 }
 
 function currentStreak(data: LifeLogData, anchorDate: string): number {

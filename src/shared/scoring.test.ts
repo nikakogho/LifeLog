@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deriveLifeStats, deriveSceneState } from './scoring';
+import { deriveBackdropState, deriveLifeStats } from './scoring';
 import { createEmptyState, type DailyEntry, type LifeLogData } from './schema';
 
 describe('LifeLog scoring', () => {
@@ -34,14 +34,14 @@ describe('LifeLog scoring', () => {
     expect(stats.trendDelta).toBe(5);
   });
 
-  it('derives deterministic scene state from stats and the six hour window', () => {
+  it('derives deterministic backdrop state from stats and the six hour window', () => {
     const stats = deriveLifeStats(stateWithEntries([entry('2026-05-08', 7)]), '2026-05-08');
-    const scene = deriveSceneState(stats, new Date('2026-05-08T13:00:00'));
+    const backdrop = deriveBackdropState(stats, new Date('2026-05-08T13:00:00'));
 
-    expect(scene.variant).toBe(2);
-    expect(scene.realmName).toBe('Dungeon of Deep Work');
-    expect(scene.fogDensity).toBeGreaterThan(0);
-    expect(scene.energy).toBeGreaterThan(0);
+    expect(backdrop.variant).toBe(2);
+    expect(backdrop.realmName).toBe('Dungeon of Deep Work');
+    expect(backdrop.environment).toBe('snowy');
+    expect(backdrop.energy).toBeGreaterThan(0);
   });
 });
 

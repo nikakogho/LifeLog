@@ -1,6 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
-test('creates a daily log, persists it, updates the dashboard, and renders the scene', async ({
+test('creates a daily log, persists it, updates the dashboard, and shows the 2D world', async ({
   page,
 }, testInfo) => {
   await page.goto('/');
@@ -27,19 +27,21 @@ test('creates a daily log, persists it, updates the dashboard, and renders the s
   await expect(page.getByLabel(/Dream/)).toHaveValue('A castle jumped regions.');
   await expect(page.getByText('470 XP')).toBeVisible();
 
-  const canvas = page.locator('canvas[data-lifelog-scene="true"]');
-  await expect(canvas).toBeVisible();
-  await expect(page.locator('.life-scene-panel')).toHaveCSS('position', 'fixed');
-  const sceneScreenshot = await page.locator('.life-scene-panel').screenshot();
-  const firstFrame = await readCanvasStats(canvas);
-  await page.waitForTimeout(500);
-  const secondFrame = await readCanvasStats(canvas);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('.world-backdrop')).toHaveCSS('position', 'fixed');
+  await expect(page.locator('.world-backdrop')).toHaveAttribute('data-environment', /sunny|rainy|snowy|muddy|slime/);
+  const backdropScreenshot = await page.locator('.world-backdrop').screenshot();
+  expect(backdropScreenshot.byteLength).toBeGreaterThan(4_000);
 
-  expect(sceneScreenshot.byteLength).toBeGreaterThan(4_000);
-  expect(firstFrame.width).toBeGreaterThan(120);
-  expect(firstFrame.height).toBeGreaterThan(120);
-  expect(firstFrame.ok).toBe(true);
-  expect(Math.abs(firstFrame.checksum - secondFrame.checksum)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Close journal' }).click();
+  await expect(page.getByLabel('Fantasy world focus')).toBeVisible();
+  await expect(page.getByLabel('Today summary')).toContainText('A castle jumped regions.');
+  await expect(page.getByLabel('Today summary')).toContainText(note);
+  await expect(page.getByLabel('Castle history banner')).toBeVisible();
+  await expect(page.getByRole('img', { name: 'History banner chart' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Open log' }).click();
+  await expect(page.getByLabel('Daily scores')).toBeVisible();
 });
 
 async function setScore(page: Page, label: string, score: number) {
@@ -51,33 +53,4 @@ async function setScore(page: Page, label: string, score: number) {
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }, score);
   await expect(page.getByLabel(`${label} score value`)).toHaveText(String(score));
-}
-
-async function readCanvasStats(canvas: Locator) {
-  return canvas.evaluate((element) => {
-    const canvasElement = element as HTMLCanvasElement;
-    const context =
-      canvasElement.getContext('webgl2', { preserveDrawingBuffer: true }) ??
-      canvasElement.getContext('webgl', { preserveDrawingBuffer: true });
-
-    if (!context) {
-      return { ok: false, width: 0, height: 0, brightPixels: 0, checksum: 0 };
-    }
-
-    const width = context.drawingBufferWidth;
-    const height = context.drawingBufferHeight;
-    const pixels = new Uint8Array(width * height * 4);
-    context.readPixels(0, 0, width, height, context.RGBA, context.UNSIGNED_BYTE, pixels);
-    let brightPixels = 0;
-    let checksum = 0;
-
-    for (let index = 0; index < pixels.length; index += 4) {
-      if (pixels[index] + pixels[index + 1] + pixels[index + 2] > 45 && pixels[index + 3] > 0) {
-        brightPixels += 1;
-      }
-      checksum = (checksum + pixels[index] * 3 + pixels[index + 1] * 5 + pixels[index + 2] * 7) % 1_000_000_007;
-    }
-
-    return { ok: brightPixels > width * height * 0.02, width, height, brightPixels, checksum };
-  });
 }

@@ -42,6 +42,31 @@ describe('App', () => {
     expect(await screen.findByText('420 XP')).toBeInTheDocument();
   });
 
+  it('closes the journal into the world focus view', async () => {
+    const state = createEmptyState();
+    const date = todayKey();
+    state.entries = {
+      [date]: {
+        date,
+        metrics: Object.fromEntries(state.metrics.map((metric) => [metric.id, { score: 7, note: '' }])),
+        note: 'Saved from the app',
+        dream: 'Castle fog',
+        createdAt: '2026-05-08T10:00:00.000Z',
+        updatedAt: '2026-05-08T10:00:00.000Z',
+      },
+    };
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(jsonResponse(state)));
+
+    render(<App />);
+
+    await userEvent.click(await screen.findByRole('button', { name: /close journal/i }));
+
+    expect(screen.getByLabelText('Fantasy world focus')).toHaveTextContent('Castle fog');
+    expect(screen.getByLabelText('Castle history banner')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /open log/i }));
+    expect(screen.getByLabelText('Daily scores')).toBeInTheDocument();
+  });
+
   it('shows an API error state', async () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new Error('offline')));
 

@@ -1,6 +1,6 @@
 # LifeLog
 
-Local-first life RPG journal for daily scores, notes, dreams, trends, and a modular Three.js realm.
+Local-first life RPG journal for daily scores, notes, dreams, trends, and a 2D fantasy realm backdrop.
 
 ## Run Locally
 
