@@ -1,5 +1,6 @@
 import { AlertTriangle, CalendarDays, Flame, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { Dashboard } from './components/Dashboard';
 import { DailyEntryForm } from './components/DailyEntryForm';
 import { fetchLifeLogState, saveDailyEntry } from './lib/api';
 import { todayKey } from './shared/date';
@@ -104,37 +105,45 @@ export function App() {
           onSave={handleSave}
         />
 
-        <aside className="rpg-panel" aria-label="RPG status">
-          <div className="section-header">
-            <div>
-              <p className="eyebrow">Character sheet</p>
-              <h2>Level {stats.level}</h2>
+        <div className="right-stack">
+          <aside className="rpg-panel" aria-label="RPG status">
+            <div className="section-header">
+              <div>
+                <p className="eyebrow">Character sheet</p>
+                <h2>Level {stats.level}</h2>
+              </div>
+              <strong>{stats.levelProgress}/500</strong>
             </div>
-            <strong>{stats.levelProgress}/500</strong>
-          </div>
-          <div className="level-track" aria-label="Level progress">
-            <span style={{ width: `${(stats.levelProgress / 500) * 100}%` }} />
-          </div>
-          <dl className="signal-list">
-            <div>
-              <dt>Best stat</dt>
-              <dd>{stats.bestMetric?.label ?? 'Resting'}</dd>
+            <div className="level-track" aria-label="Level progress">
+              <span style={{ width: `${(stats.levelProgress / 500) * 100}%` }} />
             </div>
-            <div>
-              <dt>Soft spot</dt>
-              <dd>{stats.softSpotMetric?.label ?? 'Resting'}</dd>
-            </div>
-            <div>
-              <dt>7 day trend</dt>
-              <dd>{stats.trendDelta === null ? 'New run' : `${stats.trendDelta > 0 ? '+' : ''}${stats.trendDelta}`}</dd>
-            </div>
-          </dl>
-          {saveError ? (
-            <p className="save-error" role="alert">
-              {saveError}
-            </p>
-          ) : null}
-        </aside>
+            <dl className="signal-list">
+              <div>
+                <dt>Best stat</dt>
+                <dd>{stats.bestMetric?.label ?? 'Resting'}</dd>
+              </div>
+              <div>
+                <dt>Soft spot</dt>
+                <dd>{stats.softSpotMetric?.label ?? 'Resting'}</dd>
+              </div>
+              <div>
+                <dt>7 day trend</dt>
+                <dd>
+                  {stats.trendDelta === null
+                    ? 'New run'
+                    : `${stats.trendDelta > 0 ? '+' : ''}${stats.trendDelta}`}
+                </dd>
+              </div>
+            </dl>
+            {saveError ? (
+              <p className="save-error" role="alert">
+                {saveError}
+              </p>
+            ) : null}
+          </aside>
+
+          <Dashboard data={data} stats={stats} selectedDate={selectedDate} onSelectDate={setSelectedDate} />
+        </div>
       </div>
     </main>
   );

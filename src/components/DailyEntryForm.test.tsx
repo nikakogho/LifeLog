@@ -36,4 +36,40 @@ describe('DailyEntryForm', () => {
       }),
     );
   });
+
+  it('reloads saved entry content when the selected entry changes', () => {
+    const entry = {
+      date: '2026-05-08',
+      metrics: Object.fromEntries(defaultMetrics.map((metric) => [metric.id, { score: 6, note: '' }])),
+      note: 'Existing day note',
+      dream: 'Existing dream',
+      createdAt: '2026-05-08T10:00:00.000Z',
+      updatedAt: '2026-05-08T10:00:00.000Z',
+    };
+
+    const { rerender } = render(
+      <DailyEntryForm
+        date="2026-05-07"
+        metrics={defaultMetrics}
+        isSaving={false}
+        onDateChange={vi.fn()}
+        onSave={vi.fn(async () => undefined)}
+      />,
+    );
+
+    rerender(
+      <DailyEntryForm
+        date="2026-05-08"
+        metrics={defaultMetrics}
+        entry={entry}
+        isSaving={false}
+        onDateChange={vi.fn()}
+        onSave={vi.fn(async () => undefined)}
+      />,
+    );
+
+    expect(screen.getByLabelText('What happened today')).toHaveValue('Existing day note');
+    expect(screen.getByLabelText(/Dream/)).toHaveValue('Existing dream');
+    expect(screen.getByLabelText('Mood exact score')).toHaveValue(6);
+  });
 });
