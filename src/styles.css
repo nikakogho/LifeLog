@@ -226,63 +226,8 @@ dl {
 .world-art {
   display: block;
   object-fit: cover;
-  filter: saturate(1.06) contrast(1.08);
-}
-
-.world-moon {
-  fill: #dae3dc;
-  opacity: 0.34;
-}
-
-.far-mountain {
-  fill: #0b1520;
-  opacity: 0.9;
-}
-
-.near-pines {
-  fill: #09130f;
-  opacity: 0.94;
-}
-
-.castle {
-  filter: drop-shadow(0 42px 44px rgba(0, 0, 0, 0.6));
-}
-
-.castle-wall,
-.castle-keep {
-  fill: url(#stone);
-  stroke: rgba(220, 228, 222, 0.18);
-  stroke-width: 2;
-}
-
-.roof {
-  fill: #1c3e6a;
-  stroke: rgba(112, 165, 255, 0.34);
-  stroke-width: 2;
-}
-
-.gate {
-  fill: #0b0f14;
-  stroke: rgba(244, 185, 66, 0.38);
-  stroke-width: 3;
-}
-
-.banner {
-  fill: color-mix(in srgb, var(--realm-accent) 72%, #0d2d4d);
-  opacity: 0.84;
-}
-
-.windows rect {
-  fill: #f4b942;
-  opacity: calc(0.5 + var(--realm-energy) * 0.38);
-}
-
-.castle-shadow {
-  fill: rgba(0, 0, 0, 0.55);
-}
-
-.foreground {
-  fill: #07100e;
+  filter: saturate(1.04) contrast(1.04);
+  user-select: none;
 }
 
 .weather-layer {
@@ -293,8 +238,8 @@ dl {
 .world-vignette {
   z-index: 2;
   background:
-    linear-gradient(180deg, rgba(2, 5, 9, 0.48), rgba(2, 5, 9, 0.06) 36%, rgba(2, 5, 9, 0.78)),
-    radial-gradient(circle at 50% 34%, transparent 0 34%, rgba(2, 5, 9, 0.34) 64%, rgba(2, 5, 9, 0.8));
+    linear-gradient(180deg, rgba(2, 5, 9, 0.14), rgba(2, 5, 9, 0.04) 34%, rgba(2, 5, 9, 0.46)),
+    radial-gradient(circle at 52% 44%, transparent 0 42%, rgba(2, 5, 9, 0.26) 72%, rgba(2, 5, 9, 0.58));
 }
 
 .environment-sunny .weather-layer {
@@ -472,9 +417,10 @@ dl {
 }
 
 .open-journal-button {
-  grid-column: 2;
-  justify-self: end;
-  align-self: start;
+  position: fixed;
+  z-index: 3;
+  top: clamp(232px, 30vh, 330px);
+  right: clamp(84px, 10vw, 178px);
   background:
     linear-gradient(180deg, rgba(29, 37, 45, 0.9), rgba(13, 17, 23, 0.76)),
     rgba(15, 21, 26, 0.86);
@@ -498,6 +444,7 @@ dl {
   grid-column: 1;
   grid-row: 2 / span 2;
   align-self: end;
+  max-width: 520px;
   padding: 18px;
   display: grid;
   gap: 16px;
@@ -575,10 +522,12 @@ dl {
 }
 
 .castle-banner {
-  grid-column: 2;
-  grid-row: 3;
+  position: fixed;
+  z-index: 2;
+  right: clamp(76px, 9vw, 150px);
+  bottom: clamp(46px, 7vh, 82px);
+  width: min(690px, 47vw);
   padding: 14px 16px 12px;
-  align-self: end;
 }
 
 .banner-title {
@@ -844,8 +793,11 @@ dl {
   .open-journal-button,
   .today-plaque,
   .castle-banner {
+    position: relative;
+    inset: auto;
     grid-column: 1;
     grid-row: auto;
+    width: auto;
   }
 
   .open-journal-button {

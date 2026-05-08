@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('App', () => {
-  it('renders the empty daily log state and saves through the API', async () => {
+  it('starts in world focus, opens the daily log, and saves through the API', async () => {
     const state = createEmptyState();
     const date = todayKey();
     const savedState: LifeLogData = {
@@ -34,6 +34,8 @@ describe('App', () => {
 
     render(<App />);
 
+    expect(await screen.findByLabelText('Fantasy world focus')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /open log/i }));
     expect(await screen.findByText('0 XP')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('What happened today'), 'Saved from the app');
     await userEvent.click(screen.getByRole('button', { name: /save/i }));
@@ -42,7 +44,7 @@ describe('App', () => {
     expect(await screen.findByText('420 XP')).toBeInTheDocument();
   });
 
-  it('closes the journal into the world focus view', async () => {
+  it('reopens the journal from the world focus view', async () => {
     const state = createEmptyState();
     const date = todayKey();
     state.entries = {
@@ -59,12 +61,12 @@ describe('App', () => {
 
     render(<App />);
 
-    await userEvent.click(await screen.findByRole('button', { name: /close journal/i }));
-
-    expect(screen.getByLabelText('Fantasy world focus')).toHaveTextContent('Castle fog');
+    expect(await screen.findByLabelText('Fantasy world focus')).toHaveTextContent('Castle fog');
     expect(screen.getByLabelText('Castle history banner')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /open log/i }));
     expect(screen.getByLabelText('Daily scores')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /close journal/i }));
+    expect(screen.getByLabelText('Fantasy world focus')).toHaveTextContent('Castle fog');
   });
 
   it('shows an API error state', async () => {

@@ -15,7 +15,7 @@ export function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [isJournalOpen, setIsJournalOpen] = useState(true);
+  const [isJournalOpen, setIsJournalOpen] = useState(false);
 
   useEffect(() => {
     let isActive = true;

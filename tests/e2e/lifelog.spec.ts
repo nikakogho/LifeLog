@@ -5,6 +5,10 @@ test('creates a daily log, persists it, updates the dashboard, and shows the 2D 
 }, testInfo) => {
   await page.goto('/');
 
+  await expect(page.getByLabel('Fantasy world focus')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open log' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open log' }).click();
+
   const note = `E2E persistence ${testInfo.project.name}`;
   await setScore(page, 'Mood', 9);
   await setScore(page, 'Gym', 7);
@@ -23,6 +27,10 @@ test('creates a daily log, persists it, updates the dashboard, and shows the 2D 
 
   await page.reload();
 
+  await expect(page.getByLabel('Fantasy world focus')).toBeVisible();
+  await expect(page.getByLabel('Today summary')).toContainText(note);
+  await expect(page.getByLabel('Today summary')).toContainText('A castle jumped regions.');
+  await page.getByRole('button', { name: 'Open log' }).click();
   await expect(page.getByLabel('What happened today')).toHaveValue(note);
   await expect(page.getByLabel(/Dream/)).toHaveValue('A castle jumped regions.');
   await expect(page.getByText('470 XP')).toBeVisible();
