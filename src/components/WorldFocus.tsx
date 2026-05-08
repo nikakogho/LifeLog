@@ -3,23 +3,25 @@ import { useState, type CSSProperties } from 'react';
 import { formatReadableDate } from '../shared/date';
 import { dailyScore, type LifeStats } from '../shared/scoring';
 import type { DailyEntry, LifeLogData } from '../shared/schema';
+import type { WorldScene } from '../shared/worldScenes';
 
 type WorldFocusProps = {
   data: LifeLogData;
   entry?: DailyEntry;
   date: string;
+  scene: WorldScene;
   stats: LifeStats;
   onOpenJournal: () => void;
 };
 
-export function WorldFocus({ data, entry, date, stats, onOpenJournal }: WorldFocusProps) {
+export function WorldFocus({ data, entry, date, scene, stats, onOpenJournal }: WorldFocusProps) {
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const score = entry ? dailyScore(entry, data.metrics) : null;
   const recentPoints = stats.dailyPoints.slice(-18);
-  const notePreview = entry?.note.trim() || entry?.dream.trim() || 'The ledger is waiting for today.';
+  const notePreview = entry?.note.trim() || entry?.dream.trim() || scene.emptyTodayText;
 
   return (
-    <section className="world-focus" aria-label="Fantasy world focus">
+    <section className={`world-focus scene-${scene.id} layout-${scene.layout}`} aria-label="Fantasy world focus">
       <div className="history-wall">
         <button
           className="history-tab-button"

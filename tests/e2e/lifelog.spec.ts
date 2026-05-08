@@ -3,9 +3,14 @@ import { expect, test, type Page } from '@playwright/test';
 test('creates a daily log, persists it, updates the dashboard, and shows the 2D world', async ({
   page,
 }, testInfo) => {
-  await page.goto('/');
+  await page.goto('/?scene=castle-courtyard');
 
   await expect(page.getByLabel('Fantasy world focus')).toBeVisible();
+  await expect(page.locator('.world-backdrop')).toHaveAttribute('data-scene', 'castle-courtyard');
+  await expect(page.locator('audio[data-scene-audio="castle-courtyard"]')).toHaveAttribute(
+    'src',
+    '/audio/light_rain.wav',
+  );
   await expect(page.getByRole('img', { name: 'History banner chart' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Recent run' }).click();
   await expect(page.getByLabel('Recent run panel')).toBeVisible();
@@ -50,6 +55,25 @@ test('creates a daily log, persists it, updates the dashboard, and shows the 2D 
   await expect(page.getByLabel('Recent run panel')).toBeVisible();
   await expect(page.getByRole('img', { name: 'History banner chart' })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Open daily log' }).click();
+  await expect(page.getByLabel('Daily scores')).toBeVisible();
+});
+
+test('loads the cyber lab scene with its own art, audio, and overlay layout', async ({ page }) => {
+  await page.goto('/?scene=cyber-lab');
+
+  await expect(page.locator('.world-backdrop')).toHaveAttribute('data-scene', 'cyber-lab');
+  await expect(
+    page.getByRole('img', { name: 'Cyberpunk laboratory bench overlooking a neon city at night' }),
+  ).toBeVisible();
+  await expect(page.locator('.world-focus')).toHaveClass(/layout-cyber-lab/);
+  await expect(page.locator('audio[data-scene-audio="cyber-lab"]')).toHaveAttribute(
+    'src',
+    '/audio/cyber-lab-hum.wav',
+  );
+
+  await page.getByRole('button', { name: 'Recent run' }).click();
+  await expect(page.getByLabel('Recent run panel')).toBeVisible();
   await page.getByRole('button', { name: 'Open daily log' }).click();
   await expect(page.getByLabel('Daily scores')).toBeVisible();
 });

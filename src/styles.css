@@ -229,6 +229,10 @@ dl {
   user-select: none;
 }
 
+.world-backdrop.scene-cyber-lab .world-art {
+  filter: saturate(1.1) contrast(1.08) brightness(0.98);
+}
+
 .weather-layer {
   z-index: 1;
   opacity: 0.84;
@@ -239,6 +243,12 @@ dl {
   background:
     linear-gradient(180deg, rgba(2, 5, 9, 0.14), rgba(2, 5, 9, 0.04) 34%, rgba(2, 5, 9, 0.46)),
     radial-gradient(circle at 52% 44%, transparent 0 42%, rgba(2, 5, 9, 0.26) 72%, rgba(2, 5, 9, 0.58));
+}
+
+.world-backdrop.scene-cyber-lab .world-vignette {
+  background:
+    linear-gradient(180deg, rgba(2, 5, 12, 0.08), rgba(1, 8, 18, 0.04) 36%, rgba(1, 4, 12, 0.5)),
+    radial-gradient(circle at 58% 42%, transparent 0 46%, rgba(0, 9, 20, 0.16) 72%, rgba(1, 4, 12, 0.54));
 }
 
 .environment-sunny .weather-layer {
@@ -355,6 +365,24 @@ dl {
 .realm-name h2 {
   font-size: 24px;
   line-height: 1.1;
+}
+
+.scene-audio-button {
+  position: fixed;
+  right: 24px;
+  bottom: 22px;
+  z-index: 5;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(244, 185, 66, 0.4);
+  border-radius: 7px;
+  background: rgba(10, 14, 18, 0.78);
+  color: #f4d98d;
+  padding: 7px 10px;
+  font-weight: 800;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38);
 }
 
 @keyframes raindrop-fall {
@@ -522,6 +550,10 @@ dl {
   margin: 0 auto;
   padding: 0;
   font-family: "IM Fell English", Georgia, "Times New Roman", serif;
+}
+
+.layout-cyber-lab {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 .history-wall {
@@ -790,6 +822,142 @@ dl {
   border: 1px solid rgba(244, 185, 66, 0.16);
   border-radius: 8px;
   color: #cdbd9a;
+}
+
+.layout-cyber-lab .history-wall {
+  left: clamp(62px, 5.8vw, 112px);
+  top: clamp(118px, 17vh, 158px);
+}
+
+.layout-cyber-lab .history-tab-button {
+  min-height: 32px;
+  border-color: rgba(95, 224, 255, 0.58);
+  border-radius: 7px;
+  background:
+    linear-gradient(180deg, rgba(13, 34, 57, 0.78), rgba(6, 11, 22, 0.68)),
+    rgba(4, 18, 32, 0.72);
+  color: #aef6ff;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  text-transform: uppercase;
+  transform: rotate(0.4deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 250, 255, 0.12),
+    0 0 22px rgba(57, 214, 255, 0.2),
+    0 14px 26px rgba(0, 0, 0, 0.38);
+}
+
+.layout-cyber-lab .history-tab-button:hover,
+.layout-cyber-lab .history-tab-button[aria-expanded='true'] {
+  color: #effcff;
+  border-color: rgba(216, 112, 173, 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 250, 255, 0.18),
+    0 0 26px rgba(216, 112, 173, 0.24),
+    0 14px 26px rgba(0, 0, 0, 0.38);
+}
+
+.layout-cyber-lab .recent-run-panel {
+  left: clamp(58px, 4.8vw, 90px);
+  top: clamp(160px, 23vh, 218px);
+  width: min(480px, 34vw);
+  border-color: rgba(95, 224, 255, 0.42);
+  background:
+    linear-gradient(180deg, rgba(8, 25, 43, 0.9), rgba(4, 10, 24, 0.82)),
+    rgba(5, 18, 32, 0.84);
+  color: #dffbff;
+  transform: rotate(0.3deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(156, 236, 255, 0.1),
+    inset 0 -22px 36px rgba(0, 0, 0, 0.22),
+    0 0 28px rgba(57, 214, 255, 0.16),
+    0 26px 54px rgba(0, 0, 0, 0.46);
+}
+
+.layout-cyber-lab .recent-run-panel::before {
+  border-color: rgba(95, 224, 255, 0.18);
+}
+
+.layout-cyber-lab .recent-run-title h2 {
+  color: #aef6ff;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.layout-cyber-lab .history-close-button {
+  border-color: rgba(95, 224, 255, 0.28);
+  background: rgba(3, 12, 24, 0.6);
+  color: #aef6ff;
+}
+
+.layout-cyber-lab .today-banner {
+  left: 68%;
+  bottom: clamp(42px, 7vh, 76px);
+  width: min(620px, 42vw);
+  min-height: 140px;
+  max-height: 166px;
+  padding: 14px 64px 28px;
+  color: #dffbff;
+  background:
+    radial-gradient(ellipse at 76% 12%, rgba(216, 112, 173, 0.18), transparent 48%),
+    linear-gradient(180deg, rgba(8, 33, 54, 0.5), rgba(3, 10, 22, 0.58));
+  border-color: rgba(95, 224, 255, 0.22);
+  border-radius: 10px;
+  transform: translateX(-50%) rotate(0.2deg);
+  text-shadow: 0 2px 8px rgba(0, 7, 17, 0.96);
+  box-shadow:
+    inset 0 0 36px rgba(65, 210, 255, 0.16),
+    inset 0 -30px 45px rgba(0, 0, 0, 0.24),
+    0 0 34px rgba(57, 214, 255, 0.12);
+}
+
+.layout-cyber-lab .today-banner .eyebrow {
+  color: #80edff;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.layout-cyber-lab .today-banner h1 {
+  color: #effcff;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.layout-cyber-lab .today-banner-copy {
+  color: #d6f9ff;
+}
+
+.layout-cyber-lab .banner-score-runes span {
+  color: #dcfbff;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.layout-cyber-lab .banner-score-runes strong {
+  color: #ffca6f;
+}
+
+.layout-cyber-lab .banner-journal-trigger {
+  border-color: rgba(95, 224, 255, 0.58);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(216, 112, 173, 0.3), transparent 48%),
+    linear-gradient(180deg, rgba(14, 64, 93, 0.9), rgba(3, 15, 36, 0.94));
+  color: #aef6ff;
+  box-shadow:
+    inset 0 0 0 1px rgba(190, 250, 255, 0.12),
+    0 0 22px rgba(57, 214, 255, 0.32),
+    0 12px 20px rgba(0, 0, 0, 0.45);
+}
+
+.layout-cyber-lab .banner-cloth {
+  fill: rgba(4, 12, 24, 0.5);
+  stroke: rgba(95, 224, 255, 0.2);
+}
+
+.layout-cyber-lab .banner-line {
+  stroke: rgba(128, 237, 255, 0.95);
+}
+
+.layout-cyber-lab .banner-dot {
+  fill: #ff7ecb;
+  stroke: rgba(2, 8, 18, 0.9);
 }
 
 .primary-action {

@@ -2,12 +2,14 @@ import { AlertTriangle, CalendarDays, Flame, PanelRightClose, Sparkles } from 'l
 import { useEffect, useMemo, useState } from 'react';
 import { Dashboard } from './components/Dashboard';
 import { DailyEntryForm } from './components/DailyEntryForm';
+import { SceneAudio } from './components/SceneAudio';
 import { WorldBackdrop } from './components/WorldBackdrop';
 import { WorldFocus } from './components/WorldFocus';
 import { fetchLifeLogState, saveDailyEntry } from './lib/api';
 import { todayKey } from './shared/date';
 import { deriveBackdropState, deriveLifeStats } from './shared/scoring';
 import type { DailyEntryUpsert, LifeLogData } from './shared/schema';
+import { selectWorldScene } from './shared/worldScenes';
 
 export function App() {
   const [data, setData] = useState<LifeLogData | null>(null);
@@ -16,6 +18,7 @@ export function App() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isJournalOpen, setIsJournalOpen] = useState(false);
+  const [scene] = useState(() => selectWorldScene(window.location.search));
 
   useEffect(() => {
     let isActive = true;
@@ -81,7 +84,8 @@ export function App() {
 
   return (
     <main className="app-shell">
-      <WorldBackdrop backdrop={backdropState} />
+      <WorldBackdrop backdrop={backdropState} scene={scene} />
+      <SceneAudio scene={scene} />
 
       {isJournalOpen ? (
       <div className="app-content">
@@ -167,6 +171,7 @@ export function App() {
           data={data}
           entry={data.entries[selectedDate]}
           date={selectedDate}
+          scene={scene}
           stats={stats}
           onOpenJournal={() => setIsJournalOpen(true)}
         />

@@ -1,8 +1,10 @@
 import type { CSSProperties } from 'react';
 import type { BackdropState } from '../shared/scoring';
+import type { WorldScene } from '../shared/worldScenes';
 
 type WorldBackdropProps = {
   backdrop: BackdropState;
+  scene: WorldScene;
 };
 
 const RAIN_DROPS = [
@@ -30,18 +32,19 @@ const RAIN_SPLASHES = [
   { x: '84%', y: '65%', delay: '-1.9s', duration: '3.3s' },
 ];
 
-export function WorldBackdrop({ backdrop }: WorldBackdropProps) {
+export function WorldBackdrop({ backdrop, scene }: WorldBackdropProps) {
   return (
     <section
-      className={`world-backdrop environment-${backdrop.environment}`}
+      className={`world-backdrop environment-${backdrop.environment} scene-${scene.id}`}
+      data-scene={scene.id}
       data-environment={backdrop.environment}
-      aria-label={`${backdrop.realmName} ${backdrop.environment} backdrop`}
+      aria-label={`${scene.name} ${backdrop.environment} backdrop`}
       style={{ '--realm-accent': backdrop.accentColor, '--realm-energy': backdrop.energy } as CSSProperties}
     >
       <img
         className="world-art"
-        src="/backgrounds/lifelog-castle-courtyard.png"
-        alt="Fantasy castle background"
+        src={scene.backgroundUrl}
+        alt={scene.backgroundAlt}
         draggable="false"
       />
       <div className="weather-layer" aria-hidden="true">
@@ -83,7 +86,7 @@ export function WorldBackdrop({ backdrop }: WorldBackdropProps) {
       <div className="world-vignette" aria-hidden="true" />
       <div className="realm-name">
         <p className="eyebrow">Realm</p>
-        <h2>{backdrop.realmName}</h2>
+        <h2>{scene.name}</h2>
       </div>
     </section>
   );
