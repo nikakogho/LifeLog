@@ -327,11 +327,13 @@ dl {
 }
 
 .splash-impact {
-  width: 6px;
+  width: 18px;
   height: 4px;
-  margin-left: -3px;
+  margin-left: -9px;
   border-radius: 50%;
-  background: rgba(223, 244, 255, 0.92);
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(235, 250, 255, 0.82), transparent 62%),
+    rgba(156, 206, 250, 0.28);
   box-shadow: 0 0 6px rgba(135, 190, 245, 0.44);
   animation: rain-impact var(--splash-duration) infinite;
 }
@@ -357,92 +359,17 @@ dl {
   animation-name: rain-ring-secondary;
 }
 
-.splash-crown {
-  width: 5px;
-  height: 4px;
-  margin-left: -2.5px;
-  bottom: 6px;
-  border-radius: 999px 999px 40% 40%;
-  background: rgba(226, 246, 255, 0.86);
-  box-shadow:
-    -15px 4px 0 -1px rgba(215, 240, 255, 0.82),
-    -8px 0 0 rgba(226, 246, 255, 0.88),
-    8px 0 0 rgba(226, 246, 255, 0.88),
-    15px 4px 0 -1px rgba(215, 240, 255, 0.82);
-  animation: rain-crown var(--splash-duration) infinite;
-}
-
-.splash-droplet {
-  --arc-x: 0px;
-  --arc-y: -12px;
-  --end-x: 0px;
-  --drop-rotate: 0deg;
-  --splash-offset: 0ms;
-  width: 3.5px;
-  height: 6px;
-  margin-left: -1.75px;
-  border-radius: 999px 999px 999px 50%;
-  background:
-    radial-gradient(circle at 42% 28%, rgba(255, 255, 255, 0.86), transparent 32%),
-    rgba(205, 231, 255, 0.82);
-  animation: rain-splash-droplet var(--splash-duration) infinite;
-  animation-delay: calc(var(--splash-delay) + var(--splash-offset));
-}
-
-.splash-droplet-far-left {
-  --arc-x: -24px;
-  --arc-y: -11px;
-  --end-x: -37px;
-  --drop-rotate: -42deg;
-  --splash-offset: 28ms;
-}
-
-.splash-droplet-left {
-  --arc-x: -14px;
-  --arc-y: -20px;
-  --end-x: -25px;
-  --drop-rotate: -24deg;
-  --splash-offset: 10ms;
-}
-
-.splash-droplet-center {
-  --arc-x: 1px;
-  --arc-y: -24px;
-  --end-x: 1px;
-  --drop-rotate: 4deg;
-  --splash-offset: 18ms;
-}
-
-.splash-droplet-right {
-  --arc-x: 14px;
-  --arc-y: -19px;
-  --end-x: 25px;
-  --drop-rotate: 24deg;
-  --splash-offset: 20ms;
-}
-
-.splash-droplet-far-right {
-  --arc-x: 25px;
-  --arc-y: -11px;
-  --end-x: 38px;
-  --drop-rotate: 42deg;
-  --splash-offset: 34ms;
-}
-
-.splash-mist {
-  width: 2px;
-  height: 2px;
-  margin-left: -1px;
-  bottom: 7px;
-  border-radius: 999px;
-  background: rgba(226, 246, 255, 0.68);
-  box-shadow:
-    -18px -2px 0 rgba(226, 246, 255, 0.46),
-    -9px -9px 0 rgba(226, 246, 255, 0.38),
-    9px -8px 0 rgba(226, 246, 255, 0.38),
-    18px -2px 0 rgba(226, 246, 255, 0.46);
-  animation: rain-mist var(--splash-duration) infinite;
-  animation-delay: calc(var(--splash-delay) + 46ms);
+.splash-crest {
+  width: 38px;
+  height: 11px;
+  margin-left: -19px;
+  bottom: 5px;
+  border-top: 2px solid rgba(232, 248, 255, 0.72);
+  border-left: 2px solid rgba(191, 224, 255, 0.22);
+  border-right: 2px solid rgba(191, 224, 255, 0.22);
+  border-radius: 50% 50% 38% 38%;
+  transform: scale(0.18, 0.28);
+  animation: rain-crest var(--splash-duration) infinite;
 }
 
 .ember-field {
@@ -555,17 +482,17 @@ dl {
 @keyframes rain-impact {
   0% {
     opacity: 0;
-    transform: translateY(-16px) scale(0.36, 1);
+    transform: translateY(-10px) scale(0.22, 0.9);
   }
 
   5% {
-    opacity: 0.92;
-    transform: translateY(0) scale(1.2, 0.36);
+    opacity: 0.74;
+    transform: translateY(0) scale(0.86, 0.46);
   }
 
   16% {
-    opacity: 0.16;
-    transform: translateY(1px) scale(0.64, 0.24);
+    opacity: 0.12;
+    transform: translateY(1px) scale(1.15, 0.22);
   }
 
   26%,
@@ -623,74 +550,26 @@ dl {
   }
 }
 
-@keyframes rain-crown {
+@keyframes rain-crest {
   0% {
     opacity: 0;
-    transform: translateY(1px) scale(0.32);
+    transform: translateY(2px) scale(0.18, 0.28);
   }
 
   7% {
-    opacity: 0.88;
-    transform: translateY(-3px) scale(0.9);
+    opacity: 0.7;
+    transform: translateY(-1px) scale(0.7, 0.58);
   }
 
   22% {
-    opacity: 0.42;
-    transform: translateY(-8px) scale(1.16);
+    opacity: 0.34;
+    transform: translateY(-4px) scale(1.04, 0.72);
   }
 
   42%,
   100% {
     opacity: 0;
-    transform: translateY(-11px) scale(0.7);
-  }
-}
-
-@keyframes rain-splash-droplet {
-  0% {
-    opacity: 0;
-    transform: translate(0, 2px) rotate(0deg) scale(0.55);
-  }
-
-  7% {
-    opacity: 0.9;
-  }
-
-  30% {
-    opacity: 0.78;
-    transform: translate(var(--arc-x), var(--arc-y)) rotate(var(--drop-rotate)) scale(1);
-  }
-
-  54% {
-    opacity: 0;
-    transform: translate(var(--end-x), 3px) rotate(var(--drop-rotate)) scale(0.48);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(var(--end-x), 3px) rotate(var(--drop-rotate)) scale(0.48);
-  }
-}
-
-@keyframes rain-mist {
-  0% {
-    opacity: 0;
-    transform: translateY(1px) scale(0.4);
-  }
-
-  12% {
-    opacity: 0.44;
-  }
-
-  34% {
-    opacity: 0.14;
-    transform: translateY(-9px) scale(1.05);
-  }
-
-  56%,
-  100% {
-    opacity: 0;
-    transform: translateY(-13px) scale(1.18);
+    transform: translateY(-5px) scale(1.22, 0.82);
   }
 }
 

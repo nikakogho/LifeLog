@@ -114,13 +114,7 @@ export function WorldBackdrop({ backdrop, scene }: WorldBackdropProps) {
                 <span className="splash-impact" />
                 <span className="splash-ring splash-ring-primary" />
                 <span className="splash-ring splash-ring-secondary" />
-                <span className="splash-crown" />
-                <span className="splash-droplet splash-droplet-far-left" />
-                <span className="splash-droplet splash-droplet-left" />
-                <span className="splash-droplet splash-droplet-center" />
-                <span className="splash-droplet splash-droplet-right" />
-                <span className="splash-droplet splash-droplet-far-right" />
-                <span className="splash-mist" />
+                <span className="splash-crest" />
               </span>
             ))}
           </div>

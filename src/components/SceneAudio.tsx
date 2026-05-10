@@ -12,8 +12,8 @@ export function SceneAudio({ scene }: SceneAudioProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaybackBlocked, setIsPlaybackBlocked] = useState(false);
 
-  async function attemptPlayback(audio: HTMLAudioElement) {
-    audio.muted = false;
+  async function attemptPlayback(audio: HTMLAudioElement, options: { startMuted?: boolean } = {}) {
+    audio.muted = options.startMuted === true;
 
     try {
       await audio.play();
@@ -32,18 +32,28 @@ export function SceneAudio({ scene }: SceneAudioProps) {
     }
 
     audio.volume = scene.audio.volume;
-    audio.muted = false;
+    audio.muted = true;
     audio.currentTime = 0;
     isMutedRef.current = false;
     setIsMuted(false);
     setIsPlaybackBlocked(false);
 
-    void attemptPlayback(audio);
+    void attemptPlayback(audio, { startMuted: true });
 
     const settledPlaybackTimer = window.setTimeout(() => {
-      if (!isMutedRef.current && audio.paused) {
-        void attemptPlayback(audio);
-      }
+      void (async () => {
+        if (isMutedRef.current) {
+          return;
+        }
+
+        if (audio.paused) {
+          await attemptPlayback(audio, { startMuted: true });
+        }
+
+        if (!isMutedRef.current) {
+          audio.muted = false;
+        }
+      })();
     }, 1000);
 
     return () => {
@@ -86,6 +96,7 @@ export function SceneAudio({ scene }: SceneAudioProps) {
     }
 
     if (!isMuted) {
+      audio.muted = true;
       audio.pause();
       isMutedRef.current = true;
       setIsMuted(true);

@@ -10,14 +10,17 @@ describe('SceneAudio', () => {
     vi.restoreAllMocks();
   });
 
-  it('starts the selected scene audio on mount', async () => {
+  it('starts the selected scene audio muted and then unmutes after the scene settles', async () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
 
     render(<SceneAudio scene={WORLD_SCENES[0]} />);
 
     await waitFor(() => expect(play).toHaveBeenCalled());
-    expect(screen.getByLabelText('Light rain ambience')).toHaveAttribute('src', '/audio/light_rain.wav');
+    const audio = screen.getByLabelText('Light rain ambience') as HTMLAudioElement;
+    expect(audio).toHaveAttribute('src', '/audio/light_rain.wav');
+    expect(audio.muted).toBe(true);
+    await waitFor(() => expect(audio.muted).toBe(false), { timeout: 1500 });
     expect(screen.getByRole('button', { name: /disable sound/i })).toBeInTheDocument();
   });
 
